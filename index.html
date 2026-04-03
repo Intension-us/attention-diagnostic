@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>What Era Is Your Attention Span From?</title>
+  <meta name="description" content="A 60-second experiment measuring your attention span. No data stored. Open source.">
+  <meta property="og:title" content="What Era Is Your Attention Span From?">
+  <meta property="og:description" content="A 60-second attention experiment. No data stored. Open source.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="dotCanvas"></canvas>
+
+  <div id="overlay">
+    <!-- Phase 1: Landing -->
+    <div id="phase-landing" class="phase active">
+      <div class="landing-content">
+        <h1 class="landing-title" id="landingTitle">What Era Is Your Attention Span From?</h1>
+        <p class="landing-hint" id="landingHint">tap the dot to begin</p>
+        <p class="landing-subtitle" id="landingSubtitle">A 60-second experiment. No data stored. Open source.</p>
+      </div>
+      <div class="trust-badges" id="trustBadges">
+        <span>&#128274; Browser only</span>
+        <span>&#128214; Open source</span>
+        <span>&#128683; No data stored</span>
+      </div>
+    </div>
+
+    <!-- Phase 2: Quiz -->
+    <div id="phase-quiz" class="phase">
+      <div class="quiz-card" id="quizCard">
+        <p class="quiz-question" id="quizQuestion"></p>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-progress" id="quizProgress"></div>
+      </div>
+    </div>
+
+    <!-- Phase 3: The Wait -->
+    <div id="phase-wait" class="phase">
+      <div class="wait-content">
+        <p class="wait-text" id="waitText">Preparing your results...</p>
+        <div class="progress-bar-container" id="progressBarContainer">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4: Dot Challenge -->
+    <div id="phase-challenge" class="phase">
+      <p class="challenge-instruction" id="challengeInstruction">Tap each time the dot changes.</p>
+      <p class="challenge-status" id="challengeStatus"></p>
+    </div>
+
+    <!-- Phase 5a: Patience Reveal -->
+    <div id="phase-reveal-patience" class="phase">
+      <div class="reveal-content">
+        <div class="reveal-progress-container" id="revealProgressContainer">
+          <div class="reveal-progress-bar" id="revealProgressBar"></div>
+        </div>
+        <p class="reveal-text" id="revealPatienceText"></p>
+        <p class="reveal-subtext" id="revealPatienceSubtext"></p>
+        <button class="next-btn" id="nextFocus">Now for the focused test <span class="arrow">&rarr;</span></button>
+      </div>
+    </div>
+
+    <!-- Phase 5b: Focus Reveal -->
+    <div id="phase-reveal-focus" class="phase">
+      <div class="reveal-content">
+        <p class="reveal-label">In 15 seconds of focused attention:</p>
+        <div class="focus-dots-row" id="focusDotsRow"></div>
+        <p class="reveal-text" id="revealFocusText"></p>
+        <p class="reveal-subtext" id="revealFocusSubtext"></p>
+        <button class="next-btn" id="nextNumber">Here's your number <span class="arrow">&rarr;</span></button>
+      </div>
+    </div>
+
+    <!-- Phase 5c: The Number -->
+    <div id="phase-reveal-number" class="phase">
+      <div class="number-content">
+        <p class="number-label" id="numberLabel"></p>
+        <p class="number-sublabel" id="numberSublabel"></p>
+        <button class="next-btn" id="nextEra"><span class="arrow">&rarr;</span></button>
+      </div>
+    </div>
+
+    <!-- Phase 5d: Era Timeline -->
+    <div id="phase-reveal-era" class="phase">
+      <div class="reveal-content era-content">
+        <div class="timeline-container" id="timelineContainer"></div>
+        <p class="era-title" id="eraTitle"></p>
+        <p class="era-subtext" id="eraSubtext"></p>
+        <button class="next-btn" id="nextPeers"><span class="arrow">&rarr;</span></button>
+      </div>
+    </div>
+
+    <!-- Phase 5e: Peers -->
+    <div id="phase-reveal-peers" class="phase">
+      <div class="reveal-content">
+        <div class="peers-chart" id="peersChart"></div>
+        <p class="peers-text" id="peersText"></p>
+        <button class="next-btn" id="nextCapture"><span class="arrow">&rarr;</span></button>
+      </div>
+    </div>
+
+    <!-- Phase 6: Capture -->
+    <div id="phase-capture" class="phase">
+      <div class="capture-cards">
+        <div class="capture-card primary" id="cardChallenge">
+          <div class="card-icon">&#9679;&#8596;&#9679;</div>
+          <h3>Challenge Someone</h3>
+          <p id="challengeShareText"></p>
+          <button class="capture-btn" id="shareBtn">Send Challenge <span class="arrow">&rarr;</span></button>
+        </div>
+        <div class="capture-card" id="cardReport">
+          <div class="card-icon">&#9679;&#8857;</div>
+          <h3>Get Your Report</h3>
+          <p>Full breakdown with tips from attention researchers</p>
+          <div class="email-form" id="emailForm">
+            <input type="email" placeholder="your@email.com" id="emailInput">
+            <button class="capture-btn" id="reportBtn">Send Report</button>
+          </div>
+          <p class="email-confirm hidden" id="emailConfirm">Saved! We'll be in touch.</p>
+        </div>
+        <div class="capture-card" id="cardIntension">
+          <div class="card-icon">&#10022;</div>
+          <h3>Get the Real Thing</h3>
+          <p>This was 60 seconds. The Mac app tracks 170+ signals, 24/7.</p>
+          <a href="https://intension.us" target="_blank" class="capture-btn">Learn more <span class="arrow">&rarr;</span></a>
+        </div>
+      </div>
+      <button class="next-btn constellation-link" id="nextConstellation">See the world's attention <span class="arrow">&rarr;</span></button>
+    </div>
+
+    <!-- Phase 7: Constellation -->
+    <div id="phase-constellation" class="phase">
+      <div class="constellation-header">
+        <h2>The World's Attention</h2>
+        <p class="constellation-count" id="constellationCount"></p>
+      </div>
+      <div class="constellation-views">
+        <div class="constellation-tabs">
+          <button class="tab-btn active" data-view="main">Overview</button>
+          <button class="tab-btn" data-view="perception">Self-Perception</button>
+          <button class="tab-btn" data-view="time">Time of Day</button>
+          <button class="tab-btn" data-view="generation">Generations</button>
+        </div>
+        <div class="constellation-view active" id="view-main">
+          <p class="user-dot-label" id="userDotLabel"></p>
+        </div>
+        <div class="constellation-view" id="view-perception">
+          <p class="view-title">Self-Perception vs Reality</p>
+          <p class="view-desc">X: What people estimated &middot; Y: What we measured</p>
+        </div>
+        <div class="constellation-view" id="view-time">
+          <p class="view-title">Attention by Time of Day</p>
+        </div>
+        <div class="constellation-view" id="view-generation">
+          <p class="view-title">The Generational Gap</p>
+        </div>
+      </div>
+      <div class="constellation-footer">
+        <p>This is an open study. No data is stored about you individually.</p>
+        <p>Aggregate, anonymous patterns help us understand the world's attention crisis.</p>
+        <div class="footer-links">
+          <a href="#">GitHub</a> &middot;
+          <a href="https://intension.us" target="_blank">About Intension</a> &middot;
+          <a href="#">Methodology</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
