@@ -319,7 +319,8 @@
           ${num}<span style="font-size:28px;color:#666;font-weight:600;">s</span>
         </div>
         <div style="font-size:15px;color:#888;margin-top:12px;line-height:1.5;max-width:320px;margin-left:auto;margin-right:auto;">
-          You held focused attention for <strong style="color:#ccc;">${num} seconds</strong> on average before distractions broke your flow.
+          You held focus for <strong style="color:#ccc;">${num} seconds</strong> before distractions broke your flow.
+          ${num >= 35 ? '<div style="color:#00d4aa;font-size:13px;margin-top:6px;">Above average. Most people score 20-30.</div>' : num >= 20 ? '<div style="color:#ff9f43;font-size:13px;margin-top:6px;">Average range. Most people score 20-30.</div>' : '<div style="color:#ff5f57;font-size:13px;margin-top:6px;">Below average. Distractions hit you hard.</div>'}
         </div>
         ${slowdownPct > 0 ? `
           <div style="margin-top:16px;display:flex;justify-content:center;gap:20px;font-size:13px;">
@@ -344,6 +345,10 @@
     const ignored = State.game.ignoredNotifications || [];
     const dismissedCount = dismissed.length;
     const ignoredCount = ignored.length;
+    const dismissRate = (dismissedCount + ignoredCount) > 0 ? dismissedCount / (dismissedCount + ignoredCount) : 0;
+    const strategyLabel = dismissRate >= 0.6 ? 'Strategy: The Sweeper — clear the noise fast'
+      : dismissRate <= 0.2 ? 'Strategy: The Wall — ignore everything, stay locked in'
+      : 'Strategy: Mixed — some dismissed, some ignored';
     const dismissedTimeSec = (dismissed.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0) / 1000).toFixed(1);
     const recoveryMs = State.phases.silence.timeToFirstTap || 0;
 
@@ -368,7 +373,7 @@
           ${lines.join('<br>')}
         </div>
         <div style="font-size:12px;color:#555;font-style:italic;margin-top:8px;">
-          Distractions cost you whether you engage or not.
+          ${strategyLabel}
         </div>
       </div>
     `;

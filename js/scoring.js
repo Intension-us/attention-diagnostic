@@ -7,26 +7,59 @@
     const calmInterval = phases.calm.avgTapInterval || 1;
     const chaosInterval = phases.chaos.avgTapInterval || calmInterval;
     const speedRatio = chaosInterval / calmInterval;
-    const speedScore = Math.max(0, 100 - (Math.min(speedRatio, 4) - 1) * 33.3);
+    // More aggressive curve: 1.0 = perfect (100), 1.5 = decent (67), 2.0 = bad (33), 3.0+ = terrible (0)
+    const speedScore = Math.max(0, 100 - (Math.min(speedRatio, 3) - 1) * 50);
 
-    const errorDelta = phases.chaos.errors - phases.calm.errors;
-    const errorScore = Math.max(0, 100 - errorDelta * 15);
+    const totalErrors = (phases.calm.errors || 0) + (phases.creep.errors || 0) + (phases.chaos.errors || 0);
+    const errorScore = Math.max(0, 100 - totalErrors * 10);
 
+    // Recovery: time-to-first-tap in silence
     const refocusMs = phases.silence.timeToFirstTap || 0;
-    const refocusScore = Math.max(0, 100 - (Math.min(refocusMs, 8000) / 8000) * 100);
+    const refocusScore = Math.max(0, 100 - (Math.min(refocusMs, 5000) / 5000) * 100);
 
-    const streakRatio = game.highestReached > 0 ? game.maxStreak / game.highestReached : 0;
-    const streakBonus = Math.min(streakRatio * 20, 15);
+    // Streak quality: max streak relative to total correct taps
+    const totalTaps = (phases.calm.taps || 0) + (phases.creep.taps || 0) + (phases.chaos.taps || 0) + (phases.silence.taps || 0);
+    const streakRatio = totalTaps > 0 ? game.maxStreak / totalTaps : 0;
+    const streakScore = Math.min(streakRatio * 100, 100);
 
-    return Math.max(0, Math.min(100, speedScore * 0.35 + errorScore * 0.2 + refocusScore * 0.3 + streakBonus));
+    return Math.max(0, Math.min(100,
+      speedScore * 0.30 + errorScore * 0.20 + refocusScore * 0.25 + streakScore * 0.25
+    ));
   }
 
   function calcDistractionScore(game, phases) {
-    const notifTaps = game.notificationTaps.length;
-    const notifPenalty = Math.min(notifTaps * 12, 60);
-    const decoyPenalty = Math.min(game.decoyTaps * 8, 30);
-    const seekPenalty = phases.silence.soughtDistractions ? 15 : 0;
-    return Math.max(0, 100 - notifPenalty - decoyPenalty - seekPenalty);
+    const notifTaps = game.notificationTaps || [];
+    const ignored = game.ignoredNotifications || [];
+    const totalNotifs = notifTaps.length + ignored.length;
+
+    if (totalNotifs === 0) return 85; // no notifications appeared yet (calm phase)
+
+    // Strategy detection
+    const dismissRate = totalNotifs > 0 ? notifTaps.length / totalNotifs : 0;
+
+    if (dismissRate <= 0.2) {
+      // "The Wall" — ignored almost everything
+      // Reward: high score for discipline. Small penalty per notification that existed (passive cost)
+      const passivePenalty = Math.min(totalNotifs * 3, 25);
+      const seekPenalty = phases.silence.soughtDistractions ? 10 : 0;
+      return Math.max(0, 90 - passivePenalty - seekPenalty);
+    }
+
+    if (dismissRate >= 0.6) {
+      // "The Sweeper" — dismissed most notifications
+      // Reward: fast dismissals get bonus. Slow ones get penalized.
+      const avgDismissTime = notifTaps.reduce((s, n) => s + (n.timeSinceAppearance || 2000), 0) / notifTaps.length;
+      // Under 1 second = excellent, over 2 seconds = slow
+      const speedScore = avgDismissTime < 1000 ? 85 : avgDismissTime < 1500 ? 70 : avgDismissTime < 2000 ? 55 : 40;
+      const decoyPenalty = Math.min(game.decoyTaps * 6, 20);
+      return Math.max(0, speedScore - decoyPenalty);
+    }
+
+    // Mixed strategy — moderate score
+    const mixPenalty = Math.min(notifTaps.length * 8, 40);
+    const decoyPenalty = Math.min(game.decoyTaps * 6, 20);
+    const seekPenalty = phases.silence.soughtDistractions ? 10 : 0;
+    return Math.max(0, 75 - mixPenalty - decoyPenalty - seekPenalty);
   }
 
   function calcPassiveScore(passive) {
