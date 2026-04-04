@@ -236,6 +236,9 @@
 
     // Beat 7: Challenge + CTA
     await showChallenge(wrapper);
+
+    // Beat 8: Leaderboard
+    await showLeaderboard(wrapper);
   }
 
   // ========================================
@@ -615,6 +618,139 @@
     `;
     await delay(300);
     section.classList.add('visible');
+  }
+
+  // ========================================
+  // BEAT 8: Leaderboard
+  // ========================================
+  const SUPABASE_URL = 'https://ellephqnzxqfwgdgugyd.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVsbGVwaHFuenhxZndnZGd1Z3lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4NzMzODUsImV4cCI6MjA4OTQ0OTM4NX0.0AaaczbFN71IFt1q1rk9ybozMJZvZVwWYZuSyKErHzM';
+
+  async function supabaseRequest(path, options = {}) {
+    const resp = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': options.prefer || ''
+      },
+      method: options.method || 'GET',
+      body: options.body ? JSON.stringify(options.body) : undefined
+    });
+    if (!resp.ok) return null;
+    const text = await resp.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  async function submitScore(name) {
+    return supabaseRequest('attention_scores', {
+      method: 'POST',
+      prefer: 'return=representation',
+      body: {
+        name: name,
+        attention_seconds: State.score.attentionSeconds,
+        profile_type: State.score.profileType,
+        max_streak: State.game.maxStreak,
+        highest_reached: State.game.highestReached,
+        era_year: State.score.eraYear
+      }
+    });
+  }
+
+  async function fetchScores() {
+    return supabaseRequest('attention_scores?order=attention_seconds.desc&limit=20');
+  }
+
+  async function showLeaderboard(wrapper) {
+    const section = createSection(wrapper);
+
+    const chronotypes = await loadChronotypes();
+
+    section.innerHTML = `
+      <div style="max-width:400px;margin:0 auto;">
+        <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;">Add Your Score</div>
+        <div style="display:flex;gap:8px;margin-bottom:20px;">
+          <input id="lb-name" type="text" placeholder="Your name" maxlength="20" style="
+            flex:1;padding:12px 16px;border-radius:10px;
+            background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+            color:var(--text);font-size:14px;font-family:var(--font);outline:none;
+          ">
+          <button id="lb-submit" style="
+            padding:12px 20px;border-radius:10px;
+            background:var(--teal);color:#000;
+            font-size:14px;font-weight:700;border:none;cursor:pointer;
+            font-family:var(--font);
+          ">Submit</button>
+        </div>
+        <div id="lb-list" style="font-size:13px;color:#666;">Loading scores...</div>
+      </div>
+    `;
+
+    await delay(300);
+    section.classList.add('visible');
+
+    // Load existing scores
+    renderScores(chronotypes);
+
+    // Submit handler
+    document.getElementById('lb-submit')?.addEventListener('click', async () => {
+      const nameInput = document.getElementById('lb-name');
+      const name = nameInput?.value?.trim();
+      if (!name) { nameInput.style.borderColor = 'var(--red)'; return; }
+
+      const btn = document.getElementById('lb-submit');
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      await submitScore(name);
+      nameInput.disabled = true;
+      btn.textContent = 'Added!';
+      await renderScores(chronotypes);
+    });
+  }
+
+  async function renderScores(chronotypes) {
+    const listEl = document.getElementById('lb-list');
+    if (!listEl) return;
+
+    const scores = await fetchScores();
+    if (!scores || scores.length === 0) {
+      listEl.innerHTML = '<div style="color:#555;text-align:center;">No scores yet. Be the first!</div>';
+      return;
+    }
+
+    const typeColors = {};
+    for (const [key, val] of Object.entries(chronotypes.types)) {
+      typeColors[key] = val.color;
+    }
+
+    listEl.innerHTML = `
+      <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Leaderboard</div>
+      ${scores.map((s, i) => {
+        const color = typeColors[s.profile_type] || '#888';
+        const typeLabel = chronotypes.types[s.profile_type]?.label || s.profile_type;
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+        return `
+          <div style="
+            display:flex;align-items:center;gap:10px;
+            padding:10px 12px;border-radius:10px;
+            background:rgba(255,255,255,${i < 3 ? '0.04' : '0.02'});
+            border:1px solid rgba(255,255,255,0.05);
+            margin-bottom:6px;
+          ">
+            <div style="font-size:14px;width:24px;text-align:center;">${medal || (i + 1)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;color:#ccc;font-size:14px;">${s.name}</div>
+              <div style="font-size:11px;color:${color};">${typeLabel}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:18px;font-weight:800;color:var(--teal);">${s.attention_seconds}s</div>
+              <div style="font-size:10px;color:#555;">${s.max_streak}x streak</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
   }
 
   // ========================================
