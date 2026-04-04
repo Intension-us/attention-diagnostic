@@ -425,9 +425,12 @@
   }
 
   // ========================================
-  // BEAT 5: Challenge + CTA
+  // BEAT 5: Challenge + CTA (with inline share card)
   // ========================================
   async function showChallenge(wrapper) {
+    const chronotypes = await loadChronotypes();
+    const primary = chronotypes.types[State.score.profileType] || chronotypes.types.drifter;
+
     const section = createSection(wrapper);
     section.innerHTML = `
       <div style="text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;">
@@ -437,21 +440,18 @@
           <span style="color:#666;">That was a fraction of what your brain processes daily.</span>
         </div>
 
-        <div style="display:flex;gap:10px;margin-top:8px;">
-          <button class="app-action-btn" onclick="
-            if (navigator.share) {
-              navigator.share({ title: 'Attention Diagnostic', text: 'I scored ${State.score.attentionSeconds}s on the Intension Attention Diagnostic. I\\'m a ${State.score.profileType}. What\\'s your distraction type?', url: window.location.href });
-            } else {
-              navigator.clipboard.writeText('I scored ${State.score.attentionSeconds}s on the Intension Attention Diagnostic. What\\'s your distraction type? ' + window.location.href);
-              this.textContent = 'Copied!';
-              setTimeout(() => this.textContent = 'Challenge a friend', 2000);
-            }
-          " style="font-size:14px;padding:12px 24px;">Challenge a friend</button>
-          <button class="app-action-btn secondary" onclick="
-            navigator.clipboard.writeText('I scored ${State.score.attentionSeconds}s on the Intension Attention Diagnostic. What\\'s your distraction type? ' + window.location.href);
-            this.textContent = 'Copied!';
-            setTimeout(() => this.textContent = 'Share card', 2000);
-          " style="font-size:14px;padding:12px 24px;">Share card</button>
+        <div id="share-card-preview" style="
+          margin:8px auto;border-radius:12px;overflow:hidden;
+          box-shadow:0 4px 24px rgba(0,0,0,0.4);max-width:270px;
+        "></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button id="download-card-btn" class="app-action-btn" style="font-size:14px;padding:12px 24px;">
+            Save Card
+          </button>
+          <button id="share-challenge-btn" class="app-action-btn" style="font-size:14px;padding:12px 24px;">
+            Challenge a Friend
+          </button>
         </div>
 
         <div style="margin-top:16px;padding:16px 20px;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.15);border-radius:12px;max-width:400px;">
@@ -462,17 +462,71 @@
             background:rgba(0,212,170,0.15);border:1px solid rgba(0,212,170,0.3);
             padding:10px 24px;border-radius:99px;
             color:#00d4aa;font-size:13px;font-weight:600;text-decoration:none;
-            transition:background 0.15s;
           ">Get Intension →</a>
         </div>
 
-        <div style="margin-top:12px;font-size:12px;color:#555;">
-          Your type may change. Score updates as more people take it.
+        <div style="margin-top:8px;font-size:11px;color:#444;text-align:center;">
+          This is an awareness tool, not a clinical test.
+          If you have concerns about attention or focus, please consult a healthcare professional.
         </div>
       </div>
     `;
+
     await delay(300);
     section.classList.add('visible');
+
+    // Generate and display the share card
+    generateShareCard(primary, State.score, (blob, canvas) => {
+      const preview = document.getElementById('share-card-preview');
+      if (preview) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(blob);
+        img.style.cssText = 'width:100%;display:block;';
+        img.alt = primary.label + ' — ' + State.score.attentionSeconds + 's attention';
+        preview.appendChild(img);
+      }
+
+      // Download button
+      document.getElementById('download-card-btn')?.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'attention-' + State.score.profileType + '-' + State.score.attentionSeconds + 's.png';
+        a.click();
+      });
+
+      // Share button
+      document.getElementById('share-challenge-btn')?.addEventListener('click', async () => {
+        const shareText = 'I scored ' + State.score.attentionSeconds + 's on the Intension Attention Diagnostic. I\'m a "' + primary.label + '." What\'s your type?';
+        const shareUrl = buildShareUrl();
+
+        if (navigator.share && navigator.canShare?.({ files: [new File([blob], 'card.png', { type: 'image/png' })] })) {
+          try {
+            await navigator.share({
+              text: shareText,
+              url: shareUrl,
+              files: [new File([blob], 'attention-diagnostic.png', { type: 'image/png' })]
+            });
+          } catch (e) { /* user cancelled */ }
+        } else if (navigator.share) {
+          try { await navigator.share({ text: shareText, url: shareUrl }); }
+          catch (e) { /* user cancelled */ }
+        } else {
+          await navigator.clipboard.writeText(shareText + ' ' + shareUrl);
+          const btn = document.getElementById('share-challenge-btn');
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Challenge a Friend'; }, 2000);
+        }
+      });
+    });
+  }
+
+  function buildShareUrl() {
+    const params = new URLSearchParams({
+      s: State.score.attentionSeconds,
+      p: State.score.profileType,
+      e: State.score.eraYear
+    });
+    return window.location.origin + window.location.pathname + '?' + params.toString();
   }
 
   // ========================================

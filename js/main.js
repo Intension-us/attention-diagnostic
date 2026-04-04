@@ -130,7 +130,7 @@ const PhaseRegistry = {
 // ===========================
 // APP INIT
 // ===========================
-const PHASE_ORDER = ['onboarding', 'experience', 'debrief', 'reveal', 'capture'];
+const PHASE_ORDER = ['onboarding', 'experience', 'debrief', 'reveal'];
 
 async function startApp() {
   console.log('[DIAG] startApp called');
