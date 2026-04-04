@@ -201,12 +201,12 @@
     const octx = offscreen.getContext('2d');
     offscreen.width = W;
     offscreen.height = H;
-    const fontSize = Math.min(W * 0.5, 400);
+    const fontSize = Math.min(W * 0.4, H * 0.25, 300);
     octx.font = `700 ${fontSize}px Inter, sans-serif`;
     octx.textAlign = 'center';
     octx.textBaseline = 'middle';
     octx.fillStyle = '#fff';
-    octx.fillText(numStr, W / 2, H * 0.4);
+    octx.fillText(numStr, W / 2, H * 0.38);
     const imageData = octx.getImageData(0, 0, W, H);
     const filled = [];
     const step = Math.max(3, Math.floor(Math.sqrt((W * H) / (count * 10))));
