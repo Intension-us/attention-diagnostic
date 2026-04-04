@@ -238,9 +238,11 @@
     const statsXR = W - 70;
     const statsLineH = 50;
 
+    const reached = State?.game?.highestReached || 0;
+    const maxStreak = State?.game?.maxStreak || 0;
     const statItems = [
-      { label: 'FOCUS WINDOW', value: score.attentionSeconds + 's', color: '#00d4aa' },
-      { label: 'MAX STREAK', value: (score.maxStreak || State?.game?.maxStreak || 0) + 'x', color: color },
+      { label: 'REACHED', value: '#' + reached, color: '#00d4aa' },
+      { label: 'BEST STREAK', value: maxStreak + 'x', color: color },
       { label: 'YOUR ERA', value: score.eraYear + ' — ' + score.era, color: '#ff9f43' },
       { label: 'PERCENTILE', value: score.percentile + '%', color: '#ccc' }
     ];
@@ -363,17 +365,19 @@
     const canvasEl = document.getElementById('canvas-overlay');
     if (canvasEl) canvasEl.style.zIndex = '100'; // canvas on top during convergence
 
+    const reached = State.game.highestReached;
+
     if (!State.flags.reducedMotion && window.Canvas) {
-      const tealRatio = State.score.attentionSeconds / 75;
-      window.Canvas.convergeToNumber(String(State.score.attentionSeconds), tealRatio);
+      const tealRatio = Math.min(reached / 50, 1);
+      window.Canvas.convergeToNumber(String(reached), tealRatio);
     }
 
-    // Show just "seconds" + "your estimated attention window" centered below where particles converge
+    // Show label below particle convergence
     const numberLabel = document.createElement('div');
     numberLabel.style.cssText = 'position:fixed;top:55%;left:50%;transform:translate(-50%,0);text-align:center;opacity:0;transition:opacity 1s ease;z-index:101;';
     numberLabel.innerHTML = `
-      <div style="font-size:18px;color:#666;text-transform:uppercase;letter-spacing:2px;">seconds</div>
-      <div style="font-size:14px;color:#555;margin-top:6px;">your focus window in this simulation</div>
+      <div style="font-size:18px;color:#666;text-transform:uppercase;letter-spacing:2px;">reached</div>
+      <div style="font-size:14px;color:#555;margin-top:6px;">in 60 seconds</div>
     `;
     container.appendChild(numberLabel);
 
@@ -427,28 +431,41 @@
   // ========================================
   async function showNumberStatic(wrapper) {
     const section = createSection(wrapper);
-    const num = State.score.attentionSeconds;
+    const reached = State.game.highestReached;
+    const maxStreak = State.game.maxStreak;
     const calmReaction = Math.round(State.phases.calm.avgTapInterval) || 0;
     const chaosReaction = Math.round(State.phases.chaos.avgTapInterval) || 0;
     const slowdownPct = calmReaction > 0 ? Math.round(((chaosReaction - calmReaction) / calmReaction) * 100) : 0;
 
+    const benchmark = reached >= 40 ? ['Above average', '#00d4aa', 'Most people reach 25-35.']
+      : reached >= 25 ? ['Average', '#ff9f43', 'Most people reach 25-35.']
+      : ['Below average', '#ff5f57', 'Distractions hit you hard.'];
+
     section.innerHTML = `
       <div style="text-align:center;">
         <div style="font-size:72px;font-weight:800;color:var(--teal);line-height:1;text-shadow:0 0 40px rgba(0,212,170,0.3);">
-          ${num}<span style="font-size:28px;color:#666;font-weight:600;">s</span>
+          ${reached}
         </div>
         <div style="font-size:15px;color:#888;margin-top:12px;line-height:1.5;max-width:320px;margin-left:auto;margin-right:auto;">
-          You held focus for <strong style="color:#ccc;">${num} seconds</strong> before distractions broke your flow.
-          ${num >= 35 ? '<div style="color:#00d4aa;font-size:13px;margin-top:6px;">Above average. Most people score 20-30.</div>' : num >= 20 ? '<div style="color:#ff9f43;font-size:13px;margin-top:6px;">Average range. Most people score 20-30.</div>' : '<div style="color:#ff5f57;font-size:13px;margin-top:6px;">Below average. Distractions hit you hard.</div>'}
+          You reached <strong style="color:#ccc;">number ${reached}</strong> in 60 seconds while distractions escalated around you.
         </div>
-        ${slowdownPct > 0 ? `
-          <div style="margin-top:16px;display:flex;justify-content:center;gap:20px;font-size:13px;">
-            <div><span style="color:#00d4aa;font-weight:700;">${calmReaction}ms</span> <span style="color:#555;">calm</span></div>
-            <div style="color:#444;">→</div>
-            <div><span style="color:#ff5f57;font-weight:700;">${chaosReaction}ms</span> <span style="color:#555;">chaos</span></div>
+        <div style="color:${benchmark[1]};font-size:13px;margin-top:6px;">${benchmark[0]}. ${benchmark[2]}</div>
+        <div style="margin-top:16px;display:flex;justify-content:center;gap:24px;font-size:13px;">
+          <div style="text-align:center;">
+            <div style="font-size:20px;font-weight:800;color:var(--teal);">${maxStreak}</div>
+            <div style="font-size:10px;color:#555;">Best streak</div>
           </div>
-          <div style="font-size:12px;color:#ff9f43;margin-top:4px;">${slowdownPct}% slower under distraction</div>
-        ` : ''}
+          ${slowdownPct > 0 ? `
+          <div style="text-align:center;">
+            <div style="font-size:20px;font-weight:800;color:#ff5f57;">${slowdownPct}%</div>
+            <div style="font-size:10px;color:#555;">Slower in chaos</div>
+          </div>
+          ` : ''}
+          <div style="text-align:center;">
+            <div style="font-size:20px;font-weight:800;color:#ff9f43;">${calmReaction}→${chaosReaction}</div>
+            <div style="font-size:10px;color:#555;">Reaction (ms)</div>
+          </div>
+        </div>
       </div>
     `;
     await delay(300);
@@ -543,12 +560,12 @@
 
         <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-            <div style="font-size:28px;font-weight:800;color:#00d4aa;">${State.score.attentionSeconds}s</div>
-            <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Focus Window</div>
+            <div style="font-size:28px;font-weight:800;color:#00d4aa;">#${State.game.highestReached}</div>
+            <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Reached</div>
           </div>
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-            <div style="font-size:28px;font-weight:800;color:#ff5f57;">${State.phases.calm.avgTapInterval > 0 ? (State.phases.chaos.avgTapInterval / State.phases.calm.avgTapInterval).toFixed(1) : '—'}x</div>
-            <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Slowdown</div>
+            <div style="font-size:28px;font-weight:800;color:#ff5f57;">${State.game.maxStreak}x</div>
+            <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Best Streak</div>
           </div>
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
             <div style="font-size:28px;font-weight:800;color:${color};">${State.score.percentile}%</div>
@@ -716,7 +733,7 @@
 
       // Share button
       document.getElementById('share-challenge-btn')?.addEventListener('click', async () => {
-        const shareText = 'I scored ' + State.score.attentionSeconds + 's on the Intension Attention Diagnostic. I\'m a "' + primary.label + '." What\'s your type?';
+        const shareText = 'I reached #' + State.game.highestReached + ' on the Intension Attention Trainer. I\'m a "' + primary.label + '." Can you beat me?';
         const shareUrl = buildShareUrl();
 
         if (navigator.share && navigator.canShare?.({ files: [new File([blob], 'card.png', { type: 'image/png' })] })) {
@@ -807,14 +824,14 @@
         max_streak: State.game.maxStreak,
         highest_reached: State.game.highestReached,
         era_year: State.score.eraYear,
-        device: window.innerWidth <= 768 ? 'phone' : 'desktop'
+        device: State.device || (window.innerWidth <= 768 ? 'phone' : 'desktop')
       }
     });
   }
 
   async function fetchScores(device) {
     const filter = device ? '&device=eq.' + device : '';
-    return supabaseRequest('attention_scores?order=attention_seconds.desc&limit=15' + filter);
+    return supabaseRequest('attention_scores?order=highest_reached.desc&limit=15' + filter);
   }
 
   async function showEmailCapture(wrapper) {
@@ -994,7 +1011,7 @@
         return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,' + (i < 3 ? '0.04' : '0.02') + ');border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;">' +
           '<div style="font-size:14px;width:24px;text-align:center;">' + (medal || (i + 1)) + '</div>' +
           '<div style="flex:1;min-width:0;"><div style="font-weight:600;color:#ccc;font-size:14px;">' + s.name + '</div><div style="font-size:11px;color:' + color + ';">' + typeLabel + '</div></div>' +
-          '<div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--teal);">' + s.attention_seconds + 's</div><div style="font-size:10px;color:#555;">' + s.max_streak + 'x streak</div></div>' +
+          '<div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--teal);">#' + (s.highest_reached || s.attention_seconds) + '</div><div style="font-size:10px;color:#555;">' + s.max_streak + 'x streak</div></div>' +
         '</div>';
       }).join('')}
     `;
