@@ -43,6 +43,7 @@
     EventBus.emit('phase:end', { phase: 'clean' });
 
     await Desktop.showTransition('That was your baseline.', 3000);
+    Desktop.setAmbience?.('morning');
 
     // =========================================================
     // Phase 2 — Light
@@ -66,6 +67,7 @@
 
     await Desktop.showTransition('That was just a few.', 2500);
     await Desktop.showTransition('Now it gets real.', 2500);
+    Desktop.setAmbience?.('afternoon');
 
     // =========================================================
     // Phase 3 — Cascade
@@ -86,6 +88,7 @@
     Measurement.stopTracking();
 
     EventBus.emit('phase:end', { phase: 'cascade' });
+    Desktop.setAmbience?.('evening');
     // NO transition — silence hits immediately
 
     // =========================================================

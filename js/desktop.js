@@ -507,6 +507,26 @@
   }
 
   /**
+   * setAmbience(timeOfDay)
+   * Applies a subtle CSS filter to the phase container to simulate
+   * warm morning → cool evening ambient shift across experience phases.
+   * timeOfDay: 'morning' | 'afternoon' | 'evening'
+   */
+  function setAmbience(timeOfDay) {
+    const container = document.querySelector('#phase-experience');
+    if (!container) return;
+
+    const filters = {
+      morning: 'brightness(1) saturate(1)',
+      afternoon: 'brightness(0.95) saturate(0.9) hue-rotate(5deg)',
+      evening: 'brightness(0.85) saturate(0.8) hue-rotate(10deg)'
+    };
+
+    container.style.transition = 'filter 2s ease';
+    container.style.filter = filters[timeOfDay] || filters.morning;
+  }
+
+  /**
    * destroy()
    * Cleanup: stop clock, clear refs.
    */
@@ -555,6 +575,7 @@
     clearNotifications,
     showTransition,
     getWindowBody,
+    setAmbience,
     destroy
   };
 })();
