@@ -39,68 +39,86 @@
     container.classList.add('active');
     container.innerHTML = '';
 
+    // Beat 1: Particles converge to form the number — full screen, no content yet
+    const canvasEl = document.getElementById('canvas-overlay');
+    if (canvasEl) canvasEl.style.zIndex = '100'; // canvas on top during convergence
+
+    if (!State.flags.reducedMotion && window.Canvas) {
+      const tealRatio = State.score.attentionSeconds / 75;
+      window.Canvas.convergeToNumber(String(State.score.attentionSeconds), tealRatio);
+    }
+
+    // Show just "seconds" + "your estimated attention window" centered below where particles converge
+    const numberLabel = document.createElement('div');
+    numberLabel.style.cssText = 'position:fixed;top:55%;left:50%;transform:translate(-50%,0);text-align:center;opacity:0;transition:opacity 1s ease;z-index:101;';
+    numberLabel.innerHTML = `
+      <div style="font-size:18px;color:#666;text-transform:uppercase;letter-spacing:2px;">seconds</div>
+      <div style="font-size:14px;color:#555;margin-top:6px;">your estimated attention window</div>
+    `;
+    container.appendChild(numberLabel);
+
+    // Wait for particles to converge, then show label
+    await delay(3000);
+    numberLabel.style.opacity = '1';
+    await delay(2500);
+
+    // Scatter particles and transition to scrollable reveal
+    if (window.Canvas) window.Canvas.clearDots();
+    if (canvasEl) {
+      canvasEl.style.transition = 'opacity 0.8s ease';
+      canvasEl.style.opacity = '0';
+    }
+    numberLabel.style.transition = 'opacity 0.5s ease';
+    numberLabel.style.opacity = '0';
+    await delay(800);
+    numberLabel.remove();
+    if (canvasEl) canvasEl.style.display = 'none'; // hide canvas for scrollable content
+
+    // Now show scrollable reveal content
     const wrapper = document.createElement('div');
     wrapper.className = 'reveal-container';
     container.appendChild(wrapper);
+    container.style.overflowY = 'auto';
 
-    // Beat 1: The Number (particles converge — no text, just particles)
-    await showNumber(wrapper);
-    await delay(3500);
+    // Beat 2: The number + meaning (static text now, particles are gone)
+    await showNumberStatic(wrapper);
+    await delay(2000);
 
-    // Beat 2: The Meta Moment
+    // Beat 3: The Meta Moment
     await showMeta(wrapper);
-    await delay(3000);
-
-    // Beat 3: Chronotype Card
-    await showChronotype(wrapper, chronotypes);
-    await delay(3000);
-
-    // Beat 4: Timeline + Peers
-    await showTimeline(wrapper, cohorts);
     await delay(2500);
 
-    // Beat 5: Challenge + CTA
+    // Beat 4: Chronotype Card
+    await showChronotype(wrapper, chronotypes);
+    await delay(2500);
+
+    // Beat 5: Timeline + Peers
+    await showTimeline(wrapper, cohorts);
+    await delay(2000);
+
+    // Beat 6: Challenge + CTA
     await showChallenge(wrapper);
   }
 
   // ========================================
-  // BEAT 1: The Number
-  // Particles converge to form the number.
-  // The number text fades in AFTER particles settle.
+  // BEAT 2: Static number + meaning (after particles)
   // ========================================
-  async function showNumber(wrapper) {
+  async function showNumberStatic(wrapper) {
     const section = createSection(wrapper);
     const num = State.score.attentionSeconds;
 
     section.innerHTML = `
       <div class="reveal-number">
-        <div class="big-number" style="opacity:0;transition:opacity 0.8s ease;">${num}</div>
-        <div class="unit" style="opacity:0;transition:opacity 0.8s ease 0.4s;">seconds</div>
-        <div class="explanation" style="opacity:0;transition:opacity 0.8s ease 0.6s;">your estimated attention window</div>
-        <div class="number-meaning" style="opacity:0;transition:opacity 0.8s ease 0.8s;font-size:13px;color:#888;margin-top:8px;max-width:400px;text-align:center;line-height:1.5;">
+        <div class="big-number">${num}</div>
+        <div class="unit">seconds</div>
+        <div class="explanation">your estimated attention window</div>
+        <div style="font-size:13px;color:#888;margin-top:8px;max-width:400px;text-align:center;line-height:1.5;">
           That means you can focus on one thing for ${num} seconds before your brain naturally wants to switch.
         </div>
       </div>
     `;
-
-    // Start particle convergence
-    if (!State.flags.reducedMotion && window.Canvas) {
-      const tealRatio = num / 75;
-      window.Canvas.convergeToNumber(String(num), tealRatio);
-    }
-
+    await delay(300);
     section.classList.add('visible');
-
-    // Fade in the text after particles converge (2.5s)
-    await delay(2500);
-    const bigNum = section.querySelector('.big-number');
-    const unit = section.querySelector('.unit');
-    const explanation = section.querySelector('.explanation');
-    const meaning = section.querySelector('.number-meaning');
-    if (bigNum) bigNum.style.opacity = '1';
-    if (unit) unit.style.opacity = '1';
-    if (explanation) explanation.style.opacity = '1';
-    if (meaning) meaning.style.opacity = '1';
   }
 
   // ========================================
