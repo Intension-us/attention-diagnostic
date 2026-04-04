@@ -6,13 +6,20 @@
     "silence": { "duration": 10, "numberDrift": 0, "decoys": 0, "notifications": 0, "screenShake": false, "colorPulse": false, "haptics": false }
   },
   "notifications": [
-    { "type": "text", "category": "social", "icon": "💬", "from": "Mom", "preview": "Are you free for dinner t...", "position": "top" },
-    { "type": "social", "category": "social", "icon": "❤️", "from": "Instagram", "preview": "Alex liked your photo", "position": "top" },
-    { "type": "call", "category": "social", "icon": "📱", "from": "Mom", "preview": "Incoming call...", "overlay": true, "position": "center" },
-    { "type": "email", "category": "work", "icon": "📧", "from": "Sarah Chen", "preview": "Re: Project deadline moved", "position": "top" },
-    { "type": "badge", "category": "work", "icon": "💬", "from": "Slack", "preview": "5 new messages in #general", "position": "top" },
-    { "type": "group", "category": "social", "icon": "👥", "from": "Group Chat", "preview": "3 new messages", "position": "top" },
-    { "type": "calendar", "category": "work", "icon": "📅", "from": "Calendar", "preview": "Team standup in 5 min", "position": "top" },
-    { "type": "promo", "category": "promo", "icon": "🛵", "from": "DoorDash", "preview": "Your order is nearby!", "position": "top" }
+    { "type": "text", "category": "social", "icon": "💬", "from": "Mom", "preview": "Are you free for dinner tonight?", "position": "top" },
+    { "type": "social", "category": "social", "icon": "❤️", "from": "Instagram", "preview": "alex_design liked your photo", "position": "top" },
+    { "type": "call", "category": "social", "icon": "📞", "from": "Mom", "preview": "Incoming call...", "overlay": true, "position": "center" },
+    { "type": "email", "category": "work", "icon": "📧", "from": "Sarah Chen", "preview": "Re: Can you review this before EOD?", "position": "top" },
+    { "type": "badge", "category": "work", "icon": "💼", "from": "Slack", "preview": "5 new messages in #product", "position": "top" },
+    { "type": "group", "category": "social", "icon": "👥", "from": "Roommates 🏠", "preview": "Jake: who took my oat milk lol", "position": "top" },
+    { "type": "calendar", "category": "work", "icon": "📅", "from": "Google Calendar", "preview": "Team standup in 5 minutes", "position": "top" },
+    { "type": "promo", "category": "promo", "icon": "🛵", "from": "DoorDash", "preview": "Your order is 2 min away!", "position": "top" },
+    { "type": "text", "category": "social", "icon": "💬", "from": "Best Friend", "preview": "YOOO did you see this 😂", "position": "top" },
+    { "type": "social", "category": "social", "icon": "🔔", "from": "TikTok", "preview": "Your video has 1,247 views", "position": "top" },
+    { "type": "email", "category": "work", "icon": "📧", "from": "LinkedIn", "preview": "You appeared in 42 searches this week", "position": "top" },
+    { "type": "text", "category": "social", "icon": "💬", "from": "Dating App", "preview": "New match! Say hello 👋", "position": "top" },
+    { "type": "social", "category": "social", "icon": "📸", "from": "Snapchat", "preview": "Jordan sent you a Snap", "position": "top" },
+    { "type": "promo", "category": "promo", "icon": "🛍️", "from": "Amazon", "preview": "Your package will arrive today by 5pm", "position": "top" },
+    { "type": "news", "category": "content", "icon": "📰", "from": "NYT Breaking", "preview": "Breaking: Major development in...", "position": "top" }
   ]
 }
