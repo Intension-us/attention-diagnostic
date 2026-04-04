@@ -23,22 +23,6 @@
               { "from": "Team Updates", "subject": "Sprint retro summary", "snippet": "Key takeaways from yesterday's retro...", "time": "Yesterday" },
               { "from": "HR Portal", "subject": "Benefits enrollment reminder", "snippet": "Open enrollment closes Friday", "time": "Yesterday" }
             ]
-          },
-          {
-            "app": "calendar",
-            "action": "move_event",
-            "instruction": "Move the project deadline to Thursday",
-            "window_title": "Calendar",
-            "weekLabel": "Mar 11 – 15",
-            "events": [
-              { "id": "deadline", "title": "Project Deadline", "day": 1, "time": "EOD", "color": "rgba(255,95,87,0.2)" },
-              { "id": "standup", "title": "Standup", "day": 0, "time": "9:30 AM", "color": "rgba(66,133,244,0.2)" },
-              { "id": "standup2", "title": "Standup", "day": 2, "time": "9:30 AM", "color": "rgba(66,133,244,0.2)" },
-              { "id": "lunch", "title": "Team Lunch", "day": 3, "time": "12:00 PM", "color": "rgba(52,199,89,0.2)" },
-              { "id": "review", "title": "Sprint Review", "day": 4, "time": "2:00 PM", "color": "rgba(165,94,234,0.2)" }
-            ],
-            "targetEvent": "deadline",
-            "targetDay": 3
           }
         ]
       },
@@ -146,23 +130,6 @@
               { "name": "History Reading Response", "due": "Wednesday", "status": "late", "course": "History 210" }
             ],
             "target": "CS 201 Problem Set 4"
-          },
-          {
-            "app": "gmail",
-            "action": "find_email",
-            "instruction": "Find your professor's email about the extension",
-            "window_title": "Mail — Inbox",
-            "extractValue": true,
-            "target": {
-              "from": "Prof. Martinez",
-              "subject": "RE: PS4 Extension",
-              "body": "Hi, I'm granting a 24-hour extension. New deadline is <strong>Saturday 11:59 PM</strong>. Good luck!"
-            },
-            "decoys": [
-              { "from": "Prof. Martinez", "subject": "Office Hours this Week", "snippet": "Holding extra office hours Thursday 3–5 PM", "time": "Yesterday" },
-              { "from": "Campus Digest", "subject": "This Week at University", "snippet": "Spring festival, dining hall hours, and more...", "time": "Yesterday" },
-              { "from": "CS 201 Study Group", "subject": "Meeting tonight?", "snippet": "Hey can everyone do 9 PM in the library?", "time": "2:14 PM" }
-            ]
           }
         ]
       },
@@ -279,23 +246,6 @@
               { "from": "Dribbble", "subject": "Your weekly design digest", "snippet": "Top shots in illustration this week", "time": "8:45 AM" },
               { "from": "Adobe", "subject": "Creative Cloud update available", "snippet": "Illustrator 28.4 — performance improvements", "time": "Yesterday" }
             ]
-          },
-          {
-            "app": "pinterest",
-            "action": "find_pin",
-            "instruction": "Find the reference matching \"warm, earthy tones\"",
-            "window_title": "Pinterest — Client Mood Board",
-            "pins": [
-              { "id": "pin-1", "mood": "Dark industrial", "colors": ["#1a1a1a", "#4a4a4a", "#8a8a8a"], "label": "Brutalist Concrete" },
-              { "id": "pin-2", "mood": "Neon futurism", "colors": ["#ff00ff", "#00ffff", "#0000ff"], "label": "Cyberpunk Glow" },
-              { "id": "pin-3", "mood": "Warm earthy tones", "colors": ["#c1440e", "#7d9b76", "#f5f0e8"], "label": "Terracotta + Sage", "isTarget": true },
-              { "id": "pin-4", "mood": "Pastel soft", "colors": ["#ffd1dc", "#b5ead7", "#c7ceea"], "label": "Soft Pastels" },
-              { "id": "pin-5", "mood": "Bold primary", "colors": ["#ff0000", "#0000ff", "#ffff00"], "label": "Primary Pop" },
-              { "id": "pin-6", "mood": "Monochrome minimal", "colors": ["#ffffff", "#e0e0e0", "#000000"], "label": "Clean Mono" },
-              { "id": "pin-7", "mood": "Ocean coastal", "colors": ["#006994", "#40e0d0", "#f5f5dc"], "label": "Coastal Blue" },
-              { "id": "pin-8", "mood": "Forest botanical", "colors": ["#2d4a22", "#6b8f5e", "#d4c5a9"], "label": "Deep Forest" }
-            ],
-            "target": "pin-3"
           }
         ]
       },
@@ -423,18 +373,6 @@
               { "from": "Alex", "text": "see you there", "time": "1:08 PM" }
             ],
             "target": "dinner at 7 at Rosario's on Smith St"
-          },
-          {
-            "app": "calendar",
-            "action": "create_event",
-            "instruction": "Add the dinner to your calendar",
-            "window_title": "Calendar — New Event",
-            "prefillTitle": "Dinner with Alex",
-            "fields": {
-              "title": "Dinner with Alex",
-              "time": "7:00 PM",
-              "location": "Rosario's on Smith St"
-            }
           }
         ]
       },
