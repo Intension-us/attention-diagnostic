@@ -1,51 +1,53 @@
 'use strict';
 
 (function() {
-  const { State, EventBus } = window.App;
+  const { State } = window.App;
 
-  function calcPerformanceDelta(phases) {
-    const baseTime = phases.clean.time || 1;
-    const baseErrors = phases.clean.errors;
-    const timeRatio = phases.cascade.time / baseTime;
-    const timeScore = Math.max(0, 100 - (Math.min(timeRatio, 4) - 1) * 33.3);
-    const errorDelta = phases.cascade.errors - baseErrors;
-    const errorScore = Math.max(0, 100 - errorDelta * 20);
-    const refocusMs = phases.recovery.refocusDelta || 0;
-    const refocusScore = Math.max(0, 100 - (Math.min(refocusMs, 10000) / 10000) * 100);
-    const abandonPenalty = phases.cascade.abandonedTask ? 30 : 0;
-    return Math.max(0, (timeScore * 0.4 + errorScore * 0.2 + refocusScore * 0.4) - abandonPenalty);
+  function calcPerformanceDelta(phases, game) {
+    const calmInterval = phases.calm.avgTapInterval || 1;
+    const chaosInterval = phases.chaos.avgTapInterval || calmInterval;
+    const speedRatio = chaosInterval / calmInterval;
+    const speedScore = Math.max(0, 100 - (Math.min(speedRatio, 4) - 1) * 33.3);
+
+    const errorDelta = phases.chaos.errors - phases.calm.errors;
+    const errorScore = Math.max(0, 100 - errorDelta * 15);
+
+    const refocusMs = phases.silence.timeToFirstTap || 0;
+    const refocusScore = Math.max(0, 100 - (Math.min(refocusMs, 8000) / 8000) * 100);
+
+    const streakRatio = game.highestReached > 0 ? game.maxStreak / game.highestReached : 0;
+    const streakBonus = Math.min(streakRatio * 20, 15);
+
+    return Math.max(0, Math.min(100, speedScore * 0.35 + errorScore * 0.2 + refocusScore * 0.3 + streakBonus));
   }
 
-  function calcDistractionScore(phases) {
-    const allClicked = [
-      ...(phases.light.notificationsClicked || []),
-      ...(phases.cascade.notificationsClicked || [])
-    ];
-    const clickPenalty = Math.min(allClicked.length * 12, 80);
-    const seekPenalty = phases.recovery.soughtDistractions ? 20 : 0;
-    return Math.max(0, 100 - clickPenalty - seekPenalty);
+  function calcDistractionScore(game, phases) {
+    const notifTaps = game.notificationTaps.length;
+    const notifPenalty = Math.min(notifTaps * 12, 60);
+    const decoyPenalty = Math.min(game.decoyTaps * 8, 30);
+    const seekPenalty = phases.silence.soughtDistractions ? 15 : 0;
+    return Math.max(0, 100 - notifPenalty - decoyPenalty - seekPenalty);
   }
 
   function calcPassiveScore(passive) {
-    let score = 75;
+    let score = 80;
     score -= Math.min(passive.tabSwitches * 10, 30);
     return Math.max(0, Math.min(100, score));
   }
 
-  function calculateScore(phases, passive) {
-    const perfScore = calcPerformanceDelta(phases);
-    const distractScore = calcDistractionScore(phases);
+  function calculateScore(phases, passive, game) {
+    const perfScore = calcPerformanceDelta(phases, game);
+    const distractScore = calcDistractionScore(game, phases);
     const passiveScore = calcPassiveScore(passive);
     const raw = perfScore * 0.60 + distractScore * 0.25 + passiveScore * 0.15;
     const attentionSeconds = Math.round(15 + (raw / 100) * 60);
     const clamped = Math.max(15, Math.min(75, attentionSeconds));
-    const allClicked = [
-      ...(phases.light.notificationsClicked || []),
-      ...(phases.cascade.notificationsClicked || [])
-    ];
-    const gradualDrift = phases.cascade.time > phases.clean.time * 2 && allClicked.length <= 1;
+
+    const allClicked = game.notificationTaps;
+    const gradualDrift = phases.chaos.avgTapInterval > phases.calm.avgTapInterval * 2 && allClicked.length <= 1;
     const profile = classifyProfile(allClicked, gradualDrift, phases);
     const era = mapToEra(clamped);
+
     return {
       raw: Math.round(raw),
       attentionSeconds: clamped,
@@ -61,12 +63,10 @@
   function classifyProfile(clickedNotifications, gradualDrift, phases) {
     const result = { primary: 'drifter', secondary: null };
 
-    // No clicks at all
     if (clickedNotifications.length === 0) {
-      const cleanTime = phases?.clean?.time || 1;
-      const cascadeTime = phases?.cascade?.time || 0;
-      const perfDelta = cascadeTime / Math.max(cleanTime, 1);
-      // Low delta = true fortress, high delta = drifter
+      const calmInterval = phases.calm.avgTapInterval || 1;
+      const chaosInterval = phases.chaos.avgTapInterval || 0;
+      const perfDelta = calmInterval > 0 ? chaosInterval / calmInterval : 1;
       result.primary = perfDelta < 1.5 ? 'fortress' : 'drifter';
       return result;
     }
@@ -76,7 +76,6 @@
       return result;
     }
 
-    // Categorize clicks
     const counts = {};
     clickedNotifications.forEach(n => {
       const cat = n.category || 'other';
@@ -85,7 +84,6 @@
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
     const total = clickedNotifications.length;
 
-    // Checker pattern: many clicks, short dwell, no dominant category
     const avgDwell = clickedNotifications.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0) / total;
     if (total >= 4 && avgDwell < 2000 && sorted.length >= 2) {
       const topRatio = sorted[0][1] / total;
@@ -96,7 +94,6 @@
       }
     }
 
-    // Dominant category
     const dominant = sorted[0];
     const dominanceRatio = dominant[1] / total;
     if (dominanceRatio >= 0.4) {
