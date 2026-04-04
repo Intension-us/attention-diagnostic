@@ -1,4 +1,289 @@
 /* === APP STYLES — apps.css ===
-   Placeholder for individual app renderer styles.
-   Each app can add its styles here.
+   Shared styles for all simulated app renderers.
+   Teal: #00d4aa  |  Dark bg: #1a1a1a / #222  |  Border: #333 / #444
 */
+
+/* ---- Header / Toolbar ---- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #222;
+  border-bottom: 1px solid #333;
+  flex-shrink: 0;
+}
+
+.app-header-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ccc;
+  white-space: nowrap;
+}
+
+/* ---- Search ---- */
+.app-search-bar {
+  flex: 1;
+  background: #333;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #ccc;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.app-search-bar:focus {
+  border-color: #00d4aa;
+}
+
+.app-search-bar::placeholder {
+  color: #666;
+}
+
+/* ---- List ---- */
+.app-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-list-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #2a2a2a;
+  cursor: pointer;
+  transition: background 0.1s;
+  outline: none;
+}
+
+.app-list-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.app-list-item:focus-visible {
+  box-shadow: inset 0 0 0 2px #00d4aa;
+}
+
+.app-list-item.selected {
+  background: rgba(0, 212, 170, 0.12);
+  border-left: 2px solid #00d4aa;
+}
+
+.app-list-item.wrong {
+  animation: flash-wrong 0.4s ease;
+}
+
+@keyframes flash-wrong {
+  0%   { background: rgba(255, 71, 87, 0.0); }
+  30%  { background: rgba(255, 71, 87, 0.18); }
+  100% { background: rgba(255, 71, 87, 0.0); }
+}
+
+/* ---- Avatar ---- */
+.app-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #aaa;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+/* ---- Item body text hierarchy ---- */
+.app-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-item-from {
+  font-size: 13px;
+  color: #888;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-item-subject {
+  font-size: 13px;
+  color: #ccc;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-item-snippet {
+  font-size: 12px;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-item-time {
+  font-size: 11px;
+  color: #555;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+/* Unread state — bolder from/subject */
+.app-list-item.app-item-unread .app-item-from {
+  color: #ddd;
+  font-weight: 600;
+}
+
+.app-list-item.app-item-unread .app-item-subject {
+  color: #f0f0f0;
+  font-weight: 600;
+}
+
+/* ---- Detail view ---- */
+.app-detail {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-detail-subject {
+  font-size: 18px;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.app-detail-meta {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.app-detail-body {
+  font-size: 14px;
+  color: #bbb;
+  line-height: 1.6;
+}
+
+.app-detail-body strong {
+  color: #00d4aa;
+  font-weight: 600;
+}
+
+/* ---- Action button ---- */
+.app-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #00d4aa;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  outline: none;
+}
+
+.app-action-btn:hover {
+  opacity: 0.85;
+}
+
+.app-action-btn:focus-visible {
+  box-shadow: 0 0 0 2px #00d4aa55;
+}
+
+.app-action-btn.secondary {
+  background: transparent;
+  color: #00d4aa;
+  border: 1px solid #00d4aa44;
+}
+
+.app-action-btn.secondary:hover {
+  background: rgba(0, 212, 170, 0.08);
+  opacity: 1;
+}
+
+/* ---- Text input ---- */
+.app-text-input {
+  width: 100%;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #e0e0e0;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.app-text-input:focus {
+  border-color: #00d4aa;
+}
+
+.app-text-input::placeholder {
+  color: #555;
+}
+
+/* ---- Compose area ---- */
+.app-compose {
+  padding: 16px;
+  border-top: 1px solid #2a2a2a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.app-compose-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 8px;
+}
+
+.app-compose-label {
+  font-size: 12px;
+  color: #555;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+
+.app-compose-value {
+  font-size: 13px;
+  color: #888;
+  flex: 1;
+}
+
+.app-compose-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
