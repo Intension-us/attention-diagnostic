@@ -164,7 +164,7 @@
     const cohorts = await loadCohorts();
     const chronotypes = await loadChronotypes();
 
-    const roleCohort = cohorts.byRole[State.persona] || cohorts.byRole.other;
+    const roleCohort = cohorts.byRole.other;
     State.score.percentile = window.Scoring.calculatePercentile(
       State.score.attentionSeconds, roleCohort.median
     );
@@ -260,12 +260,9 @@
   // ========================================
   async function showMeta(wrapper) {
     const section = createSection(wrapper);
-    const totalMs = (State.phases.clean.time || 0) + (State.phases.light.time || 0) +
-      (State.phases.cascade.time || 0) + (State.phases.recovery.time || 0);
-    const totalSec = Math.round(totalMs / 1000);
-    const timeStr = totalSec > 60
-      ? `${Math.floor(totalSec / 60)} minutes and ${totalSec % 60} seconds`
-      : `${totalSec} seconds`;
+    // Game is always 60 seconds
+    const totalSec = 60;
+    const timeStr = '60 seconds';
 
     section.innerHTML = `
       <div class="reveal-meta">
@@ -326,7 +323,7 @@
             <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Focus Window</div>
           </div>
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
-            <div style="font-size:28px;font-weight:800;color:#ff5f57;">${State.phases.clean.time > 0 ? (State.phases.cascade.time / State.phases.clean.time).toFixed(1) : '—'}x</div>
+            <div style="font-size:28px;font-weight:800;color:#ff5f57;">${State.phases.calm.avgTapInterval > 0 ? (State.phases.chaos.avgTapInterval / State.phases.calm.avgTapInterval).toFixed(1) : '—'}x</div>
             <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;">Slowdown</div>
           </div>
           <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
@@ -380,7 +377,7 @@
   async function showTimeline(wrapper, cohorts) {
     const eras = cohorts.eras;
     const userEra = State.score.eraYear;
-    const roleCohort = cohorts.byRole[State.persona] || cohorts.byRole.other;
+    const roleCohort = cohorts.byRole.other;
     const pct = State.score.percentile;
 
     let ageLine = '';
