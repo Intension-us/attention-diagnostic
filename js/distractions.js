@@ -92,6 +92,7 @@
     });
 
     document.body.appendChild(el);
+    window.Sound?.notifDing();
     activeNotifications.push(el);
 
     const dismissTimer = setTimeout(() => {

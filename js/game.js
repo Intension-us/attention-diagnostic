@@ -234,6 +234,7 @@
     phaseTimers.push(setTimeout(() => {
       currentGamePhase = 'creep';
       State.currentPhase = 'creep';
+      window.Sound?.phaseShift();
       EventBus.emit('phase:change', { phase: 'creep' });
       startDrift(phases.creep.numberDrift);
       spawnDecoys(phases.creep.decoys);
@@ -246,6 +247,7 @@
     phaseTimers.push(setTimeout(() => {
       currentGamePhase = 'chaos';
       State.currentPhase = 'chaos';
+      window.Sound?.phaseShift();
       EventBus.emit('phase:change', { phase: 'chaos' });
       setDriftSpeed(phases.chaos.numberDrift);
       spawnDecoys(phases.chaos.decoys - (phases.creep.decoys || 0));
@@ -258,6 +260,7 @@
     phaseTimers.push(setTimeout(() => {
       currentGamePhase = 'silence';
       State.currentPhase = 'silence';
+      window.Sound?.silence();
       EventBus.emit('phase:change', { phase: 'silence' });
       stopDrift();
       removeDecoys();
@@ -399,6 +402,7 @@
       State.phases[currentGamePhase].errors++;
       breakStreak('decoy');
       navigator.vibrate && navigator.vibrate([30, 50, 30]);
+      window.Sound?.wrong();
       EventBus.emit('game:wrong-tap', { type: 'decoy', phase: currentGamePhase });
       return;
     }
@@ -410,6 +414,7 @@
       State.phases[currentGamePhase].errors++;
       breakStreak('wrong');
       navigator.vibrate && navigator.vibrate([30, 50, 30]);
+      window.Sound?.wrong();
       EventBus.emit('game:wrong-tap', { type: 'wrong', phase: currentGamePhase });
       return;
     }
@@ -437,6 +442,7 @@
     // Visual feedback
     el.classList.add('correct-flash');
     navigator.vibrate && navigator.vibrate(15);
+    window.Sound?.correct();
     if (window.Canvas) {
       const rect = el.getBoundingClientRect();
       window.Canvas.addRipple(rect.left + rect.width / 2, rect.top + rect.height / 2, '#00d4aa');
@@ -449,6 +455,7 @@
     if (State.game.streak > 0 && State.game.streak % 5 === 0) {
       showMilestone(State.game.streak);
       navigator.vibrate && navigator.vibrate(50);
+      window.Sound?.milestone();
     }
 
     // Remove tapped number and spawn replacement

@@ -652,24 +652,26 @@
         profile_type: State.score.profileType,
         max_streak: State.game.maxStreak,
         highest_reached: State.game.highestReached,
-        era_year: State.score.eraYear
+        era_year: State.score.eraYear,
+        device: window.innerWidth <= 768 ? 'phone' : 'desktop'
       }
     });
   }
 
-  async function fetchScores() {
-    return supabaseRequest('attention_scores?order=attention_seconds.desc&limit=20');
+  async function fetchScores(device) {
+    const filter = device ? '&device=eq.' + device : '';
+    return supabaseRequest('attention_scores?order=attention_seconds.desc&limit=15' + filter);
   }
 
   async function showLeaderboard(wrapper) {
     const section = createSection(wrapper);
-
     const chronotypes = await loadChronotypes();
+    const userDevice = window.innerWidth <= 768 ? 'phone' : 'desktop';
 
     section.innerHTML = `
       <div style="max-width:400px;margin:0 auto;">
         <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;">Add Your Score</div>
-        <div style="display:flex;gap:8px;margin-bottom:20px;">
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
           <input id="lb-name" type="text" placeholder="Your name" maxlength="20" style="
             flex:1;padding:12px 16px;border-radius:10px;
             background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
@@ -682,6 +684,18 @@
             font-family:var(--font);
           ">Submit</button>
         </div>
+        <div style="display:flex;gap:4px;margin-bottom:12px;">
+          <button class="lb-tab active" data-device="phone" style="
+            flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);
+            background:rgba(255,255,255,0.06);color:#ccc;font-size:12px;font-weight:600;
+            cursor:pointer;font-family:var(--font);transition:all 0.15s;
+          ">📱 Phone</button>
+          <button class="lb-tab" data-device="desktop" style="
+            flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);
+            background:rgba(255,255,255,0.04);color:#888;font-size:12px;font-weight:600;
+            cursor:pointer;font-family:var(--font);transition:all 0.15s;
+          ">💻 Desktop</button>
+        </div>
         <div id="lb-list" style="font-size:13px;color:#666;">Loading scores...</div>
       </div>
     `;
@@ -689,8 +703,30 @@
     await delay(300);
     section.classList.add('visible');
 
-    // Load existing scores
-    renderScores(chronotypes);
+    let currentTab = userDevice === 'phone' ? 'phone' : 'desktop';
+
+    // Set initial active tab styles
+    const tabs = section.querySelectorAll('.lb-tab');
+    tabs.forEach(tab => {
+      const isActive = tab.dataset.device === currentTab;
+      tab.style.background = isActive ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.02)';
+      tab.style.color = isActive ? '#ccc' : '#555';
+      tab.style.borderColor = isActive ? 'rgba(0,212,170,0.3)' : 'rgba(255,255,255,0.06)';
+
+      tab.addEventListener('click', async () => {
+        currentTab = tab.dataset.device;
+        tabs.forEach(t => {
+          const active = t.dataset.device === currentTab;
+          t.style.background = active ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.02)';
+          t.style.color = active ? '#ccc' : '#555';
+          t.style.borderColor = active ? 'rgba(0,212,170,0.3)' : 'rgba(255,255,255,0.06)';
+        });
+        await renderScores(chronotypes, currentTab);
+      });
+    });
+
+    // Load initial scores
+    await renderScores(chronotypes, currentTab);
 
     // Submit handler
     document.getElementById('lb-submit')?.addEventListener('click', async () => {
@@ -705,17 +741,17 @@
       await submitScore(name);
       nameInput.disabled = true;
       btn.textContent = 'Added!';
-      await renderScores(chronotypes);
+      await renderScores(chronotypes, currentTab);
     });
   }
 
-  async function renderScores(chronotypes) {
+  async function renderScores(chronotypes, device) {
     const listEl = document.getElementById('lb-list');
     if (!listEl) return;
 
-    const scores = await fetchScores();
+    const scores = await fetchScores(device);
     if (!scores || scores.length === 0) {
-      listEl.innerHTML = '<div style="color:#555;text-align:center;">No scores yet. Be the first!</div>';
+      listEl.innerHTML = '<div style="color:#555;text-align:center;padding:20px 0;">No scores yet. Be the first!</div>';
       return;
     }
 
@@ -725,30 +761,18 @@
     }
 
     listEl.innerHTML = `
-      <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Leaderboard</div>
+      <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">
+        ${device === 'phone' ? '📱 Phone' : '💻 Desktop'} Leaderboard
+      </div>
       ${scores.map((s, i) => {
         const color = typeColors[s.profile_type] || '#888';
         const typeLabel = chronotypes.types[s.profile_type]?.label || s.profile_type;
         const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
-        return `
-          <div style="
-            display:flex;align-items:center;gap:10px;
-            padding:10px 12px;border-radius:10px;
-            background:rgba(255,255,255,${i < 3 ? '0.04' : '0.02'});
-            border:1px solid rgba(255,255,255,0.05);
-            margin-bottom:6px;
-          ">
-            <div style="font-size:14px;width:24px;text-align:center;">${medal || (i + 1)}</div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:600;color:#ccc;font-size:14px;">${s.name}</div>
-              <div style="font-size:11px;color:${color};">${typeLabel}</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:18px;font-weight:800;color:var(--teal);">${s.attention_seconds}s</div>
-              <div style="font-size:10px;color:#555;">${s.max_streak}x streak</div>
-            </div>
-          </div>
-        `;
+        return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,' + (i < 3 ? '0.04' : '0.02') + ');border:1px solid rgba(255,255,255,0.05);margin-bottom:6px;">' +
+          '<div style="font-size:14px;width:24px;text-align:center;">' + (medal || (i + 1)) + '</div>' +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:600;color:#ccc;font-size:14px;">' + s.name + '</div><div style="font-size:11px;color:' + color + ';">' + typeLabel + '</div></div>' +
+          '<div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--teal);">' + s.attention_seconds + 's</div><div style="font-size:10px;color:#555;">' + s.max_streak + 'x streak</div></div>' +
+        '</div>';
       }).join('')}
     `;
   }
