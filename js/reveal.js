@@ -31,88 +31,158 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
     const color = chronotype.color || '#a855f7';
+    const colorDim = hexToCanvasColor(color, 0.3);
+    const colorFaint = hexToCanvasColor(color, 0.08);
 
-    // Background gradient
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#0a0a0f');
-    grad.addColorStop(0.5, hexToCanvasColor(color, 0.08));
-    grad.addColorStop(1, '#0a0a0f');
-    ctx.fillStyle = grad;
+    // Background — deep dark with subtle radial glow
+    ctx.fillStyle = '#08080c';
+    ctx.fillRect(0, 0, W, H);
+    const radGrad = ctx.createRadialGradient(W/2, H*0.35, 20, W/2, H*0.35, W*0.7);
+    radGrad.addColorStop(0, hexToCanvasColor(color, 0.06));
+    radGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = radGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Border glow
+    // Outer frame — double border (engraved style)
+    ctx.strokeStyle = hexToCanvasColor(color, 0.15);
+    ctx.lineWidth = 1;
+    roundRect(ctx, 16, 16, W-32, H-32, 16);
+    ctx.stroke();
     ctx.strokeStyle = hexToCanvasColor(color, 0.3);
-    ctx.lineWidth = 2;
-    roundRect(ctx, 1, 1, W - 2, H - 2, 24);
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, 24, 24, W-48, H-48, 12);
     ctx.stroke();
 
-    // Icon
-    ctx.font = '64px serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(chronotype.icon, W / 2, 100);
-
-    // Type name
-    ctx.font = '800 36px Inter, system-ui, sans-serif';
-    ctx.fillStyle = color;
-    ctx.fillText(chronotype.label.toUpperCase(), W / 2, 160);
-
-    // Subtitle
-    ctx.font = '12px Inter, system-ui, sans-serif';
-    ctx.fillStyle = hexToCanvasColor(color, 0.6);
-    ctx.letterSpacing = '3px';
-    ctx.fillText(chronotype.subtitle.toUpperCase(), W / 2, 185);
-    ctx.letterSpacing = '0px';
-
-    // Identity quote
-    ctx.font = 'italic 15px Inter, system-ui, sans-serif';
-    ctx.fillStyle = '#888';
-    wrapText(ctx, `"${chronotype.identity}"`, W / 2, 230, W - 80, 22);
-
-    // Stats grid (2x2)
-    const gridY = 340;
-    const gridW = 200, gridH = 80, gap = 16;
-    const gridLeft = (W - gridW * 2 - gap) / 2;
-
-    const stats = [
-      { value: `${score.attentionSeconds}s`, label: 'FOCUS WINDOW', color: '#00d4aa' },
-      { value: `${score.eraYear}`, label: 'YOUR ERA', color: '#ff9f43' },
-      { value: `${score.percentile}%`, label: 'PERCENTILE', color: color },
-      { value: score.era, label: 'ERA NAME', color: '#888', fontSize: 18 }
-    ];
-
-    stats.forEach((s, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = gridLeft + col * (gridW + gap);
-      const y = gridY + row * (gridH + gap);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.03)';
-      roundRect(ctx, x, y, gridW, gridH, 10);
-      ctx.fill();
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      roundRect(ctx, x, y, gridW, gridH, 10);
-      ctx.stroke();
-
-      ctx.font = `800 ${s.fontSize || 28}px Inter, system-ui, sans-serif`;
-      ctx.fillStyle = s.color;
-      ctx.textAlign = 'center';
-      ctx.fillText(s.value, x + gridW / 2, y + 42);
-
-      ctx.font = '9px Inter, system-ui, sans-serif';
-      ctx.fillStyle = '#555';
-      ctx.fillText(s.label, x + gridW / 2, y + 62);
+    // Corner ornaments (small diamonds)
+    const corners = [[36, 36], [W-36, 36], [36, H-36], [W-36, H-36]];
+    corners.forEach(([cx, cy]) => {
+      ctx.fillStyle = colorDim;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.restore();
     });
 
-    // Footer branding
-    ctx.font = '600 13px Inter, system-ui, sans-serif';
-    ctx.fillStyle = '#00d4aa';
+    // Top label — type subtitle
+    ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = hexToCanvasColor(color, 0.5);
     ctx.textAlign = 'center';
-    ctx.fillText('INTENSION ATTENTION DIAGNOSTIC', W / 2, H - 50);
+    ctx.letterSpacing = '4px';
+    ctx.fillText(chronotype.subtitle.toUpperCase(), W/2, 60);
+    ctx.letterSpacing = '0px';
 
-    ctx.font = '11px Inter, system-ui, sans-serif';
-    ctx.fillStyle = '#444';
-    ctx.fillText('intension.us', W / 2, H - 30);
+    // Divider line under subtitle
+    ctx.strokeStyle = hexToCanvasColor(color, 0.15);
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(W*0.25, 72);
+    ctx.lineTo(W*0.75, 72);
+    ctx.stroke();
+    // Center diamond on divider
+    ctx.fillStyle = colorDim;
+    ctx.save();
+    ctx.translate(W/2, 72);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-3, -3, 6, 6);
+    ctx.restore();
+
+    // Icon — large, centered
+    ctx.font = '80px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(chronotype.icon, W/2, 150);
+
+    // Type name — large engraved feel
+    ctx.font = '800 42px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(chronotype.label.toUpperCase(), W/2, 210);
+
+    // Identity quote — italic, subtle
+    ctx.font = 'italic 14px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = '#777';
+    wrapText(ctx, '"' + chronotype.identity + '"', W/2, 255, W - 100, 20);
+
+    // Divider before stats
+    ctx.strokeStyle = hexToCanvasColor(color, 0.12);
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(60, 320);
+    ctx.lineTo(W-60, 320);
+    ctx.stroke();
+    ctx.fillStyle = colorDim;
+    ctx.save();
+    ctx.translate(W/2, 320);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-3, -3, 6, 6);
+    ctx.restore();
+
+    // Stats — attribute style (left-aligned label, right-aligned value)
+    const statsY = 355;
+    const statsX = 70;
+    const statsXR = W - 70;
+    const statsLineH = 50;
+
+    const statItems = [
+      { label: 'FOCUS WINDOW', value: score.attentionSeconds + 's', color: '#00d4aa' },
+      { label: 'MAX STREAK', value: (score.maxStreak || State?.game?.maxStreak || 0) + 'x', color: color },
+      { label: 'YOUR ERA', value: score.eraYear + ' — ' + score.era, color: '#ff9f43' },
+      { label: 'PERCENTILE', value: score.percentile + '%', color: '#ccc' }
+    ];
+
+    statItems.forEach((s, i) => {
+      const y = statsY + i * statsLineH;
+
+      // Faint line
+      if (i > 0) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(statsX, y - 12);
+        ctx.lineTo(statsXR, y - 12);
+        ctx.stroke();
+      }
+
+      // Label (left)
+      ctx.font = '500 10px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#555';
+      ctx.textAlign = 'left';
+      ctx.letterSpacing = '1.5px';
+      ctx.fillText(s.label, statsX, y + 4);
+      ctx.letterSpacing = '0px';
+
+      // Value (right)
+      ctx.font = '700 18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = s.color;
+      ctx.textAlign = 'right';
+      ctx.fillText(s.value, statsXR, y + 4);
+    });
+
+    // Bottom divider
+    const bottomY = statsY + statItems.length * statsLineH + 15;
+    ctx.strokeStyle = hexToCanvasColor(color, 0.12);
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(60, bottomY);
+    ctx.lineTo(W-60, bottomY);
+    ctx.stroke();
+    ctx.fillStyle = colorDim;
+    ctx.save();
+    ctx.translate(W/2, bottomY);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-3, -3, 6, 6);
+    ctx.restore();
+
+    // Footer — branding
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = hexToCanvasColor(color, 0.4);
+    ctx.textAlign = 'center';
+    ctx.letterSpacing = '3px';
+    ctx.fillText('INTENSION', W/2, H - 55);
+    ctx.letterSpacing = '0px';
+
+    ctx.font = '400 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = '#333';
+    ctx.fillText('intension.us/diagnostic', W/2, H - 36);
 
     canvas.toBlob(blob => callback(blob, canvas), 'image/png');
   }
