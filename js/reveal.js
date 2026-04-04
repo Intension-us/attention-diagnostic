@@ -21,6 +21,140 @@
     return chronotypesData;
   }
 
+  // ========================================
+  // SHARE CARD — Canvas-to-PNG
+  // ========================================
+  function generateShareCard(chronotype, score, callback) {
+    const W = 540, H = 720;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const color = chronotype.color || '#a855f7';
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#0a0a0f');
+    grad.addColorStop(0.5, hexToCanvasColor(color, 0.08));
+    grad.addColorStop(1, '#0a0a0f');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Border glow
+    ctx.strokeStyle = hexToCanvasColor(color, 0.3);
+    ctx.lineWidth = 2;
+    roundRect(ctx, 1, 1, W - 2, H - 2, 24);
+    ctx.stroke();
+
+    // Icon
+    ctx.font = '64px serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(chronotype.icon, W / 2, 100);
+
+    // Type name
+    ctx.font = '800 36px Inter, system-ui, sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(chronotype.label.toUpperCase(), W / 2, 160);
+
+    // Subtitle
+    ctx.font = '12px Inter, system-ui, sans-serif';
+    ctx.fillStyle = hexToCanvasColor(color, 0.6);
+    ctx.letterSpacing = '3px';
+    ctx.fillText(chronotype.subtitle.toUpperCase(), W / 2, 185);
+    ctx.letterSpacing = '0px';
+
+    // Identity quote
+    ctx.font = 'italic 15px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#888';
+    wrapText(ctx, `"${chronotype.identity}"`, W / 2, 230, W - 80, 22);
+
+    // Stats grid (2x2)
+    const gridY = 340;
+    const gridW = 200, gridH = 80, gap = 16;
+    const gridLeft = (W - gridW * 2 - gap) / 2;
+
+    const stats = [
+      { value: `${score.attentionSeconds}s`, label: 'FOCUS WINDOW', color: '#00d4aa' },
+      { value: `${score.eraYear}`, label: 'YOUR ERA', color: '#ff9f43' },
+      { value: `${score.percentile}%`, label: 'PERCENTILE', color: color },
+      { value: score.era, label: 'ERA NAME', color: '#888', fontSize: 18 }
+    ];
+
+    stats.forEach((s, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = gridLeft + col * (gridW + gap);
+      const y = gridY + row * (gridH + gap);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.03)';
+      roundRect(ctx, x, y, gridW, gridH, 10);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      roundRect(ctx, x, y, gridW, gridH, 10);
+      ctx.stroke();
+
+      ctx.font = `800 ${s.fontSize || 28}px Inter, system-ui, sans-serif`;
+      ctx.fillStyle = s.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(s.value, x + gridW / 2, y + 42);
+
+      ctx.font = '9px Inter, system-ui, sans-serif';
+      ctx.fillStyle = '#555';
+      ctx.fillText(s.label, x + gridW / 2, y + 62);
+    });
+
+    // Footer branding
+    ctx.font = '600 13px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#00d4aa';
+    ctx.textAlign = 'center';
+    ctx.fillText('INTENSION ATTENTION DIAGNOSTIC', W / 2, H - 50);
+
+    ctx.font = '11px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#444';
+    ctx.fillText('intension.us', W / 2, H - 30);
+
+    canvas.toBlob(blob => callback(blob, canvas), 'image/png');
+  }
+
+  function hexToCanvasColor(hex, alpha) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+    for (const word of words) {
+      const testLine = line + word + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && line !== '') {
+        ctx.fillText(line.trim(), x, currentY);
+        line = word + ' ';
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+  }
+
   PhaseRegistry.register('reveal', runReveal);
 
   async function runReveal() {
