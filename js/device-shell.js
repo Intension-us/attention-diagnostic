@@ -48,6 +48,7 @@
   }
 
   function renderShell(container) {
+    _activeContainer = container;
     if (State.device === 'phone') {
       renderPhoneShell(container);
     } else {
@@ -55,8 +56,13 @@
     }
   }
 
+  // Track the active phase container for scoped DOM queries
+  let _activeContainer = null;
+
   function renderNotification(notif, onClickCallback) {
-    const layer = document.getElementById('notification-layer');
+    const layer = _activeContainer
+      ? _activeContainer.querySelector('#notification-layer')
+      : document.getElementById('notification-layer');
     if (!layer) return null;
     const isPhone = State.device === 'phone';
 
@@ -97,7 +103,9 @@
   }
 
   function renderCallOverlay(notif, onClickCallback) {
-    const layer = document.getElementById('notification-layer');
+    const layer = _activeContainer
+      ? _activeContainer.querySelector('#notification-layer')
+      : document.getElementById('notification-layer');
     const isPhone = State.device === 'phone';
 
     const el = document.createElement('div');
@@ -139,7 +147,9 @@
   }
 
   function clearNotifications() {
-    const layer = document.getElementById('notification-layer');
+    const layer = _activeContainer
+      ? _activeContainer.querySelector('#notification-layer')
+      : document.getElementById('notification-layer');
     if (layer) layer.innerHTML = '';
   }
 

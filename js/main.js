@@ -133,12 +133,22 @@ const PhaseRegistry = {
 const PHASE_ORDER = ['onboarding', 'clean', 'light', 'cascade', 'recovery', 'reveal', 'capture'];
 
 async function startApp() {
+  console.log('[DIAG] startApp called');
+  console.log('[DIAG] Registered phases:', Object.keys(PhaseRegistry._phases));
   State.reset();
   State.device = detectDevice();
+  console.log('[DIAG] Device:', State.device);
   State.flags.liteMode = detectLiteMode();
   State.flags.reducedMotion = detectReducedMotion();
   for (const phase of PHASE_ORDER) {
-    await PhaseRegistry.run(phase);
+    console.log(`[DIAG] Starting phase: ${phase}`);
+    try {
+      await PhaseRegistry.run(phase);
+      console.log(`[DIAG] Phase ${phase} completed. Persona: ${State.persona}`);
+    } catch (e) {
+      console.error(`[DIAG] Phase ${phase} FAILED:`, e);
+      break;
+    }
   }
 }
 

@@ -14,8 +14,9 @@
   }
 
   function renderInbox(container, taskDef, onCorrectClick, onWrongClick) {
-    const contentEl = document.getElementById('device-content');
-    const instructionEl = document.getElementById('task-instruction');
+    // Scope to current phase container to avoid duplicate ID conflicts
+    const contentEl = container.querySelector('#device-content');
+    const instructionEl = container.querySelector('#task-instruction');
     if (!contentEl || !instructionEl) return;
 
     instructionEl.textContent = taskDef.instruction;
@@ -193,7 +194,7 @@
     let errors = 0;
     let firstActionLogged = false;
 
-    const layer = document.getElementById('notification-layer');
+    const layer = container.querySelector('#notification-layer');
     const seekHandler = () => { State.phases.recovery.soughtDistractions = true; };
     if (layer) layer.addEventListener('click', seekHandler);
 
