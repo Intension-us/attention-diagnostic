@@ -1,0 +1,522 @@
+/* === polish.css — Interaction polish, haptics, physics, visual fidelity ===
+   This file layers on top of base styles to add the "feels like a real computer" quality.
+*/
+
+/* ============================
+   GLOBAL CURSOR + INTERACTION
+   ============================ */
+
+/* Everything interactive gets pointer cursor */
+[role="button"],
+[tabindex],
+button,
+.app-list-item,
+.cal-event,
+.cal-day-col,
+.slack-message,
+.slack-channel,
+.docs-section,
+.notification-card,
+.chat-option-btn,
+.dock-icon-wrap {
+  cursor: pointer;
+}
+
+/* Universal press feedback — scale down on mousedown */
+.app-list-item:active,
+.cal-event:active,
+.slack-message:active,
+.notification-card:active,
+.chat-option-btn:active,
+.app-action-btn:active {
+  transform: scale(0.97);
+  transition: transform 0.05s ease;
+}
+
+/* Focus-visible ring for keyboard navigation */
+:focus-visible {
+  outline: 2px solid rgba(0,212,170,0.5);
+  outline-offset: 2px;
+}
+
+/* Smooth transitions on everything interactive */
+.app-list-item,
+.cal-event,
+.slack-message,
+.notification-card,
+.dock-icon-wrap,
+.app-action-btn,
+.chat-option-btn {
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* ============================
+   DOCK — macOS MAGNIFICATION
+   ============================ */
+
+/* Neighboring icon magnification (CSS-only approximation) */
+.dock-icon-wrap:hover {
+  transform: translateY(-8px) scale(1.25);
+  z-index: 2;
+}
+
+.dock-icon-wrap:hover + .dock-icon-wrap,
+.dock-icon-wrap:has(+ .dock-icon-wrap:hover) {
+  transform: translateY(-4px) scale(1.1);
+}
+
+/* Dock icon reflection dot glow on hover */
+.dock-icon-wrap:hover .dock-dot {
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 0 4px rgba(255,255,255,0.4);
+}
+
+/* ============================
+   WINDOW TRANSITIONS
+   ============================ */
+
+/* App content slides up when appearing */
+.window-body > div {
+  animation: content-enter 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Window shadow deepens on main window */
+.desktop-window:not(.bg-window) {
+  transition: box-shadow 0.3s ease;
+}
+
+/* ============================
+   APP LIST ITEMS — GMAIL/INBOX STYLE
+   ============================ */
+
+.app-list-item {
+  position: relative;
+  border-left: 3px solid transparent;
+  padding-left: 13px;
+}
+
+.app-list-item:hover {
+  background: rgba(255,255,255,0.04);
+  border-left-color: rgba(255,255,255,0.1);
+}
+
+.app-list-item.app-item-unread {
+  background: rgba(255,255,255,0.02);
+}
+
+.app-list-item.app-item-unread::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1e90ff;
+}
+
+/* Star/checkbox area hint */
+.app-list-item .app-avatar {
+  transition: transform 0.1s ease;
+}
+.app-list-item:hover .app-avatar {
+  transform: scale(1.05);
+}
+
+/* Selected state with spring feel */
+.app-list-item.selected {
+  border-left-color: #00d4aa;
+  background: rgba(0,212,170,0.08);
+  animation: select-spring 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes select-spring {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.98); }
+  70% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+/* Wrong click shake */
+.app-list-item.wrong {
+  animation: shake-wrong 0.4s ease;
+}
+
+@keyframes shake-wrong {
+  0%, 100% { transform: translateX(0); background: transparent; }
+  15% { transform: translateX(-4px); background: rgba(255,71,87,0.12); }
+  30% { transform: translateX(4px); background: rgba(255,71,87,0.15); }
+  45% { transform: translateX(-3px); background: rgba(255,71,87,0.1); }
+  60% { transform: translateX(2px); background: rgba(255,71,87,0.06); }
+}
+
+/* ============================
+   CALENDAR — BETTER GRID
+   ============================ */
+
+.cal-week-header {
+  background: #1f1f1f;
+}
+
+.cal-day-head {
+  font-size: 11px;
+  padding: 8px;
+  color: #777;
+  background: #1f1f1f;
+}
+
+.cal-day-col {
+  min-height: 200px;
+  background: rgba(0,0,0,0.15);
+  transition: background 0.15s ease;
+}
+
+.cal-day-col:hover {
+  background: rgba(255,255,255,0.03);
+}
+
+/* Calendar events — more like Google Calendar */
+.cal-event {
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin: 2px 4px;
+  font-size: 11px;
+  border-left: 3px solid rgba(255,255,255,0.2);
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.cal-event:hover {
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  filter: brightness(1.15);
+}
+
+.cal-event:active {
+  transform: translateX(1px) scale(0.98);
+}
+
+.cal-event-target {
+  border-left-color: rgba(0,212,170,0.5);
+}
+
+.cal-event.selected {
+  border-left-color: #00d4aa;
+  box-shadow: 0 0 0 1px #00d4aa, 0 2px 12px rgba(0,212,170,0.2);
+  animation: select-spring 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================
+   NOTIFICATION POLISH
+   ============================ */
+
+.notification-card {
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.notification-card:hover {
+  transform: scale(1.02);
+  background: rgba(50,50,56,0.96);
+}
+
+.notification-card:active {
+  transform: scale(0.98);
+}
+
+/* Notification icon subtle glow */
+.notif-icon {
+  box-shadow: 0 0 8px rgba(0,0,0,0.3);
+}
+
+/* ============================
+   SLACK POLISH
+   ============================ */
+
+.slack-message:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.slack-message.target {
+  position: relative;
+}
+
+.slack-message.target::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #00d4aa;
+  border-radius: 0 2px 2px 0;
+}
+
+.slack-msg-link {
+  transition: color 0.1s ease;
+  text-decoration-color: rgba(29,155,209,0.4);
+  text-underline-offset: 2px;
+}
+
+.slack-msg-link:hover {
+  color: #5cb8e6;
+  text-decoration-color: #5cb8e6;
+}
+
+/* ============================
+   CHAT / ONBOARDING POLISH
+   ============================ */
+
+.chat-option-btn {
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.chat-option-btn:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-1px);
+}
+
+.chat-option-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Chat bubbles slide in */
+.chat-bubble.system {
+  animation: bubble-in 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chat-bubble.user {
+  animation: bubble-in-right 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes bubble-in-right {
+  from {
+    opacity: 0;
+    transform: translateY(4px) translateX(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+}
+
+/* ============================
+   ACTION BUTTON POLISH
+   ============================ */
+
+.app-action-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.app-action-btn:hover {
+  box-shadow: 0 2px 12px rgba(0,212,170,0.3);
+  transform: translateY(-1px);
+}
+
+.app-action-btn:active {
+  transform: translateY(0) scale(0.96);
+  box-shadow: none;
+}
+
+/* Ripple effect on click */
+.app-action-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), rgba(255,255,255,0.3) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.app-action-btn:active::after {
+  opacity: 1;
+}
+
+/* ============================
+   TEXT INPUT POLISH
+   ============================ */
+
+.app-text-input {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-text-input:focus {
+  border-color: #00d4aa;
+  box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+}
+
+/* ============================
+   SPREADSHEET POLISH
+   ============================ */
+
+.spreadsheet-grid td {
+  transition: background 0.1s ease;
+}
+
+.spreadsheet-grid td.target-cell {
+  position: relative;
+}
+
+.spreadsheet-grid td.target-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(0,212,170,0.3);
+  pointer-events: none;
+  animation: cell-pulse 2s ease infinite;
+}
+
+@keyframes cell-pulse {
+  0%, 100% { border-color: rgba(0,212,170,0.2); }
+  50% { border-color: rgba(0,212,170,0.5); }
+}
+
+/* ============================
+   REVEAL SECTION POLISH
+   ============================ */
+
+.reveal-section {
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Chronotype card hover glow */
+.chronotype-card {
+  transition: box-shadow 0.3s ease;
+}
+
+.chronotype-card:hover {
+  box-shadow: 0 0 80px var(--card-glow, rgba(168,85,247,0.15));
+}
+
+/* ============================
+   PHASE TRANSITION POLISH
+   ============================ */
+
+.desktop-transition {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.transition-text {
+  animation: transition-text-in 0.6s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes transition-text-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ============================
+   SCROLLBAR POLISH (global)
+   ============================ */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* ============================
+   LOADING STATE POLISH
+   ============================ */
+
+.task-runner-loading {
+  animation: loading-pulse 1.2s ease infinite;
+}
+
+@keyframes loading-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ============================
+   DETAIL VIEW — EMAIL READING
+   ============================ */
+
+/* Extractable values pulse gently to draw attention */
+.app-detail-body strong {
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(0,212,170,0.08);
+  transition: background 0.15s ease;
+  text-decoration: underline;
+  text-decoration-color: rgba(0,212,170,0.3);
+  text-underline-offset: 3px;
+}
+
+.app-detail-body strong:hover {
+  background: rgba(0,212,170,0.18);
+  text-decoration-color: #00d4aa;
+}
+
+.app-detail-body strong:active {
+  transform: scale(0.97);
+  background: rgba(0,212,170,0.25);
+}
+
+/* ============================
+   DOCS SECTION — COMMENT TARGET
+   ============================ */
+
+.docs-section.target {
+  transition: background 0.15s ease;
+}
+
+.docs-section.target:hover {
+  background: rgba(0,212,170,0.04);
+}
+
+/* ============================
+   AMBIENT — SUBTLE GRID TEXTURE
+   ============================ */
+
+.desktop-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(255,255,255,0.01) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(0,212,170,0.01) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
