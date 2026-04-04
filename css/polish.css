@@ -75,21 +75,7 @@ button,
    WINDOW TRANSITIONS
    ============================ */
 
-/* App content slides up when appearing */
-.window-body > div {
-  animation: content-enter 0.25s cubic-bezier(0.2, 0, 0, 1);
-}
-
-@keyframes content-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* Window content just uses transitions, not animations — avoids opacity flash */
 
 /* Window shadow deepens on main window */
 .desktop-window:not(.bg-window) {
@@ -292,35 +278,13 @@ button,
   transform: translateY(0) scale(0.97);
 }
 
-/* Chat bubbles slide in */
-.chat-bubble.system {
-  animation: bubble-in 0.3s cubic-bezier(0.2, 0, 0, 1);
-}
-
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
+/* Chat bubbles — enhance the existing animation, don't replace it.
+   chat.css sets opacity:0 + animation:bubbleIn forwards.
+   We only add a subtle scale, not a competing animation. */
+.chat-bubble.system,
 .chat-bubble.user {
-  animation: bubble-in-right 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
-@keyframes bubble-in-right {
-  from {
-    opacity: 0;
-    transform: translateY(4px) translateX(8px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) translateX(0) scale(1);
-  }
+  /* Don't override the animation — just enhance with a transition */
+  transition: transform 0.1s ease;
 }
 
 /* ============================
