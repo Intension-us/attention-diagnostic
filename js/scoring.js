@@ -40,8 +40,8 @@
     const distractScore = calcDistractionScore(game, phases);
     const passiveScore = calcPassiveScore(passive);
     const raw = perfScore * 0.60 + distractScore * 0.25 + passiveScore * 0.15;
-    const attentionSeconds = Math.round(15 + (raw / 100) * 60);
-    const clamped = Math.max(15, Math.min(75, attentionSeconds));
+    const attentionSeconds = Math.round(8 + (raw / 100) * 39);
+    const clamped = Math.max(8, Math.min(47, attentionSeconds));
 
     const allClicked = game.notificationTaps;
     const gradualDrift = phases.chaos.avgTapInterval > phases.calm.avgTapInterval * 2 && allClicked.length <= 1;
@@ -116,10 +116,10 @@
   }
 
   function mapToEra(seconds) {
-    if (seconds >= 60) return { year: 2004, label: 'The Before Times' };
-    if (seconds >= 50) return { year: 2008, label: 'The Facebook Era' };
-    if (seconds >= 40) return { year: 2012, label: 'The Smartphone Shift' };
-    if (seconds >= 30) return { year: 2020, label: 'The Scroll Age' };
+    if (seconds >= 40) return { year: 2004, label: 'The Before Times' };
+    if (seconds >= 32) return { year: 2008, label: 'The Facebook Era' };
+    if (seconds >= 24) return { year: 2012, label: 'The Smartphone Shift' };
+    if (seconds >= 16) return { year: 2020, label: 'The Scroll Age' };
     return { year: 2024, label: 'The Age of Agents' };
   }
 

@@ -75,6 +75,7 @@
 
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      el.dataset.tapped = 'true';
       State.game.notificationTaps.push({
         type: notif.type,
         category: notif.category,
@@ -93,7 +94,18 @@
     document.body.appendChild(el);
     activeNotifications.push(el);
 
-    const dismissTimer = setTimeout(() => dismissNotification(el), 4000);
+    const dismissTimer = setTimeout(() => {
+      // Notification was IGNORED (auto-dismissed, not tapped)
+      if (el.parentNode && !el.dataset.tapped) {
+        State.game.ignoredNotifications = State.game.ignoredNotifications || [];
+        State.game.ignoredNotifications.push({
+          type: notif.type,
+          category: notif.category,
+          durationOnScreen: 4000
+        });
+      }
+      dismissNotification(el);
+    }, 4000);
     notifTimers.push(dismissTimer);
   }
 

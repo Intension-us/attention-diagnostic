@@ -52,7 +52,8 @@ const State = {
     streakBreaks: [],
     tapTimes: [],
     notificationTaps: [],
-    decoyTaps: 0
+    decoyTaps: 0,
+    ignoredNotifications: []
   },
   phases: {
     calm:    { avgTapInterval: 0, errors: 0, taps: 0 },
@@ -74,7 +75,7 @@ const State = {
     this.rng = createPRNG(this.sessionSeed);
     this.game = {
       currentNumber: 1, highestReached: 0, streak: 0, maxStreak: 0,
-      streakBreaks: [], tapTimes: [], notificationTaps: [], decoyTaps: 0
+      streakBreaks: [], tapTimes: [], notificationTaps: [], decoyTaps: 0, ignoredNotifications: []
     };
     this.phases = {
       calm:    { avgTapInterval: 0, errors: 0, taps: 0 },
