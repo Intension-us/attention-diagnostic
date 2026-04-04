@@ -301,3 +301,22 @@
   color: #555;
   margin-top: 8px;
 }
+
+/* Mobile reveal fit */
+@media (max-width: 480px) {
+  .reveal-container {
+    padding: 16px 0 100px;
+  }
+  .reveal-section {
+    padding: 0 16px;
+    margin-bottom: 24px;
+  }
+  .chronotype-card {
+    padding: 24px 20px !important;
+    border-radius: 16px !important;
+  }
+  .reveal-number .big-number,
+  .reveal-section [style*="font-size:72px"] {
+    font-size: 56px !important;
+  }
+}

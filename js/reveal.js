@@ -284,30 +284,22 @@
     container.appendChild(wrapper);
     container.style.overflowY = 'auto';
 
-    // Beat 2: The number + meaning (static text now, particles are gone)
+    // Beat 2: The number + what it means
     await showNumberStatic(wrapper);
-    await delay(2000);
+    await delay(1000);
 
-    // Beat 3: The Meta Moment
-    await showMeta(wrapper);
-    await delay(2500);
-
-    // Beat 4: Chronotype Card
+    // Beat 3: Your card
     await showChronotype(wrapper, chronotypes);
-    await delay(2500);
+    await delay(1000);
 
-    // Beat 5: Timeline + Peers
-    await showTimeline(wrapper, cohorts);
-    await delay(2000);
+    // Beat 4: What happened (distraction cost — SHORT)
+    await showMeta(wrapper);
+    await delay(1000);
 
-    // Beat 6: How we measured
-    await showMethodology(wrapper);
-    await delay(1500);
-
-    // Beat 7: Challenge + CTA
+    // Beat 5: Share + CTA
     await showChallenge(wrapper);
 
-    // Beat 8: Leaderboard
+    // Beat 6: Leaderboard
     await showLeaderboard(wrapper);
   }
 
@@ -317,34 +309,26 @@
   async function showNumberStatic(wrapper) {
     const section = createSection(wrapper);
     const num = State.score.attentionSeconds;
-
     const calmReaction = Math.round(State.phases.calm.avgTapInterval) || 0;
     const chaosReaction = Math.round(State.phases.chaos.avgTapInterval) || 0;
     const slowdownPct = calmReaction > 0 ? Math.round(((chaosReaction - calmReaction) / calmReaction) * 100) : 0;
 
     section.innerHTML = `
-      <div class="reveal-number">
-        <div class="big-number">${num}</div>
-        <div class="unit">seconds</div>
-        <div class="explanation">your focus window in this simulation</div>
-        <div style="font-size:13px;color:#888;margin-top:8px;max-width:400px;text-align:center;line-height:1.5;">
-          You maintained focused attention for an average of ${num} seconds before distractions pulled you away.
+      <div style="text-align:center;">
+        <div style="font-size:72px;font-weight:800;color:var(--teal);line-height:1;text-shadow:0 0 40px rgba(0,212,170,0.3);">
+          ${num}<span style="font-size:28px;color:#666;font-weight:600;">s</span>
         </div>
-        <div style="margin-top:16px;padding:12px 16px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid rgba(255,255,255,0.06);">
-          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">Reaction Time</div>
-          <div style="display:flex;justify-content:center;gap:24px;">
-            <div style="text-align:center;">
-              <div style="font-size:22px;font-weight:800;color:#00d4aa;">${calmReaction}ms</div>
-              <div style="font-size:10px;color:#666;">Calm</div>
-            </div>
-            <div style="text-align:center;color:#555;">→</div>
-            <div style="text-align:center;">
-              <div style="font-size:22px;font-weight:800;color:#ff5f57;">${chaosReaction}ms</div>
-              <div style="font-size:10px;color:#666;">Chaos</div>
-            </div>
+        <div style="font-size:15px;color:#888;margin-top:12px;line-height:1.5;max-width:320px;margin-left:auto;margin-right:auto;">
+          You held focused attention for <strong style="color:#ccc;">${num} seconds</strong> on average before distractions broke your flow.
+        </div>
+        ${slowdownPct > 0 ? `
+          <div style="margin-top:16px;display:flex;justify-content:center;gap:20px;font-size:13px;">
+            <div><span style="color:#00d4aa;font-weight:700;">${calmReaction}ms</span> <span style="color:#555;">calm</span></div>
+            <div style="color:#444;">→</div>
+            <div><span style="color:#ff5f57;font-weight:700;">${chaosReaction}ms</span> <span style="color:#555;">chaos</span></div>
           </div>
-          ${slowdownPct > 0 ? `<div style="font-size:12px;color:#ff9f43;text-align:center;margin-top:6px;">${slowdownPct}% slower under distraction</div>` : ''}
-        </div>
+          <div style="font-size:12px;color:#ff9f43;margin-top:4px;">${slowdownPct}% slower under distraction</div>
+        ` : ''}
       </div>
     `;
     await delay(300);
@@ -356,59 +340,36 @@
   // ========================================
   async function showMeta(wrapper) {
     const section = createSection(wrapper);
-
     const dismissed = State.game.notificationTaps || [];
     const ignored = State.game.ignoredNotifications || [];
     const dismissedCount = dismissed.length;
-    const dismissedTimeMs = dismissed.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0);
-    const dismissedTimeSec = (dismissedTimeMs / 1000).toFixed(1);
-    const totalNotifs = dismissedCount + ignored.length;
+    const ignoredCount = ignored.length;
+    const dismissedTimeSec = (dismissed.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0) / 1000).toFixed(1);
+    const recoveryMs = State.phases.silence.timeToFirstTap || 0;
 
-    const calmInterval = State.phases.calm.avgTapInterval || 1;
-    const chaosInterval = State.phases.chaos.avgTapInterval || calmInterval;
-    const passiveSlowdown = calmInterval > 0 ? Math.round(((chaosInterval - calmInterval) / calmInterval) * 100) : 0;
-
-    const silenceFirstTap = State.phases.silence.timeToFirstTap || 0;
-    const recoveryMs = Math.round(silenceFirstTap);
+    let lines = [];
+    if (dismissedCount > 0) {
+      lines.push('<span style="color:#a855f7;">' + dismissedCount + ' dismissed</span> — ' + dismissedTimeSec + 's spent clearing them');
+    }
+    if (ignoredCount > 0) {
+      lines.push('<span style="color:#ff5f57;">' + ignoredCount + ' ignored</span> — still slowed you down');
+    }
+    if (recoveryMs > 200) {
+      lines.push('<span style="color:#ff9f43;">' + (recoveryMs / 1000).toFixed(1) + 's</span> to refocus after silence');
+    }
+    if (lines.length === 0) {
+      lines.push('No notifications appeared — clean run');
+    }
 
     section.innerHTML = `
-      <div class="reveal-meta">
-        <p style="font-size:16px;font-weight:600;color:#ccc;margin-bottom:12px;">What distractions cost you</p>
-
-        ${dismissedCount > 0 ? `
-          <div style="padding:12px 16px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:10px;margin-bottom:10px;">
-            <span style="color:#a855f7;font-weight:700;">${dismissedCount}</span>
-            <span style="color:#999;"> notification${dismissedCount !== 1 ? 's' : ''} dismissed — </span>
-            <span style="color:#a855f7;font-weight:700;">${dismissedTimeSec}s</span>
-            <span style="color:#999;"> spent clearing them</span>
-          </div>
-        ` : ''}
-
-        ${ignored.length > 0 ? `
-          <div style="padding:12px 16px;background:rgba(255,95,87,0.06);border:1px solid rgba(255,95,87,0.15);border-radius:10px;margin-bottom:10px;">
-            <span style="color:#ff5f57;font-weight:700;">${ignored.length}</span>
-            <span style="color:#999;"> notification${ignored.length !== 1 ? 's' : ''} ignored — still slowed you </span>
-            <span style="color:#ff5f57;font-weight:700;">${passiveSlowdown}%</span>
-          </div>
-        ` : ''}
-
-        ${totalNotifs === 0 ? `
-          <div style="padding:12px 16px;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.15);border-radius:10px;margin-bottom:10px;">
-            <span style="color:#00d4aa;">No notifications appeared yet — your baseline is clean.</span>
-          </div>
-        ` : ''}
-
-        ${recoveryMs > 0 ? `
-          <div style="padding:12px 16px;background:rgba(255,159,67,0.06);border:1px solid rgba(255,159,67,0.15);border-radius:10px;margin-bottom:10px;">
-            <span style="color:#999;">After distractions stopped, it took </span>
-            <span style="color:#ff9f43;font-weight:700;">${(recoveryMs / 1000).toFixed(1)}s</span>
-            <span style="color:#999;"> to refocus</span>
-          </div>
-        ` : ''}
-
-        <p style="color:#666;font-size:13px;font-style:italic;margin-top:8px;">
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">What happened</div>
+        <div style="font-size:13px;color:#888;line-height:2;">
+          ${lines.join('<br>')}
+        </div>
+        <div style="font-size:12px;color:#555;font-style:italic;margin-top:8px;">
           Distractions cost you whether you engage or not.
-        </p>
+        </div>
       </div>
     `;
     await delay(300);
