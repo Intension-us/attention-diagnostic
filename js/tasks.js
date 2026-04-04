@@ -120,7 +120,7 @@
     window.Measurement.startPhaseTimer();
     window.Measurement.startTracking();
 
-    window.DistractionEngine?.start('light');
+    await window.DistractionEngine?.start('light');
 
     let errors = 0;
 
@@ -155,7 +155,7 @@
     window.Measurement.startPhaseTimer();
     window.Measurement.startTracking();
 
-    window.DistractionEngine?.start('cascade');
+    await window.DistractionEngine?.start('cascade');
 
     let errors = 0;
 

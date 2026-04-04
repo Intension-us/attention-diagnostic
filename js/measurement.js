@@ -99,6 +99,8 @@
   function startPhaseTimer() {
     phaseStartTime = performance.now();
     totalPausedMs = 0;
+    timerPaused = false;
+    pauseStart = 0;
     mousePositions = [];
     clickTimestamps = [];
     resetDisengagementTimer();

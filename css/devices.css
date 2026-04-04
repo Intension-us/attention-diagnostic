@@ -316,7 +316,7 @@
 
 .inbox-item:hover { background: rgba(255,255,255,0.04); }
 
-.inbox-avatar {
+.avatar, .inbox-avatar {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -330,19 +330,19 @@
   color: #fff;
 }
 
-.inbox-text {
+.item-body, .inbox-text {
   flex: 1;
   min-width: 0;
 }
 
-.inbox-from {
+.item-from, .inbox-from {
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
   margin-bottom: 2px;
 }
 
-.inbox-subject {
+.item-subject, .inbox-subject {
   font-size: 12px;
   font-weight: 500;
   color: var(--text);
@@ -352,7 +352,7 @@
   text-overflow: ellipsis;
 }
 
-.inbox-snippet {
+.item-snippet, .inbox-snippet {
   font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;

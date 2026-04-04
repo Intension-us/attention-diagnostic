@@ -7,12 +7,24 @@
   PhaseRegistry.register('capture', runCapture);
 
   async function runCapture() {
-    const container = document.getElementById('phase-capture');
-    container.classList.add('active');
-
+    // Capture renders inside the reveal container (continuous scroll), not a separate phase
     const revealContainer = document.getElementById('phase-reveal');
-    const wrapper = revealContainer.querySelector('.reveal-container') || container;
+    const wrapper = revealContainer.querySelector('.reveal-container');
 
+    if (!wrapper) {
+      // Fallback: render in capture phase if reveal didn't create a container
+      const container = document.getElementById('phase-capture');
+      container.classList.add('active');
+      const fallback = document.createElement('div');
+      fallback.className = 'reveal-container';
+      container.appendChild(fallback);
+      return runCaptureInWrapper(fallback);
+    }
+
+    return runCaptureInWrapper(wrapper);
+  }
+
+  async function runCaptureInWrapper(wrapper) {
     const section = document.createElement('div');
     section.className = 'reveal-section';
     section.style.width = '100%';
