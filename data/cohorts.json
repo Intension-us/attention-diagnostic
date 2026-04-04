@@ -19,30 +19,25 @@
     { "year": 2024, "seconds": 35, "label": "The Age of Agents", "threshold": 0 }
   ],
   "profileTypes": {
-    "social_puller": {
-      "label": "The Social Puller",
-      "description": "Messages and DMs get you every time",
-      "triggerCategories": ["social"]
+    "magnet": {
+      "label": "The Magnet",
+      "description": "Messages and DMs are your kryptonite"
     },
-    "curiosity_rabbit": {
-      "label": "The Curiosity Rabbit",
-      "description": "You click every interesting link and notification",
-      "triggerCategories": ["content"]
+    "rabbit": {
+      "label": "The Rabbit",
+      "description": "Information pulls you sideways — you get distracted by interesting"
     },
-    "notification_checker": {
-      "label": "The Notification Checker",
-      "description": "Badges and alerts own your attention",
-      "triggerCategories": ["work", "promo"]
+    "checker": {
+      "label": "The Checker",
+      "description": "The red dot is an itch. Check, dismiss, return."
     },
-    "focus_fortress": {
-      "label": "The Focus Fortress",
-      "description": "Almost nothing gets through your filter",
-      "triggerCategories": []
+    "fortress": {
+      "label": "The Fortress",
+      "description": "Nothing got through. You resisted everything."
     },
-    "slow_drifter": {
-      "label": "The Slow Drifter",
-      "description": "You lose focus gradually — not from notifications, but from within",
-      "triggerCategories": []
+    "drifter": {
+      "label": "The Drifter",
+      "description": "You didn't click anything. But you still slowed down."
     }
   }
 }

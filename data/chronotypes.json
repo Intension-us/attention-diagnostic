@@ -1,0 +1,49 @@
+{
+  "types": {
+    "magnet": {
+      "label": "The Magnet",
+      "subtitle": "Social Puller Chronotype",
+      "icon": "🧲",
+      "color": "#a855f7",
+      "identity": "If a human is on the other end, you can't not look.",
+      "mechanism": "Partial message previews create open loops your brain wants to close.",
+      "description": "Messages and DMs are your kryptonite. You checked social notifications faster than any other type — your hands moved toward the preview before you consciously decided to look."
+    },
+    "rabbit": {
+      "label": "The Rabbit",
+      "subtitle": "Curiosity Holer Chronotype",
+      "icon": "🕳️",
+      "color": "#ff6b35",
+      "identity": "Information pulls you sideways. You don't get distracted by noise — you get distracted by interesting.",
+      "mechanism": "Infinite feeds are designed to make the next item slightly more interesting than the last.",
+      "description": "Content and links pulled you in. You lingered on non-task items, scrolled past what you needed, and spent the longest time on individual distractions."
+    },
+    "checker": {
+      "label": "The Checker",
+      "subtitle": "Badge Watcher Chronotype",
+      "icon": "🔔",
+      "color": "#1e90ff",
+      "identity": "The red dot is an itch. You check, dismiss, return. Death by a thousand glances.",
+      "mechanism": "Badge counts exploit completionism — your brain registers uncleared notifications as unfinished tasks.",
+      "description": "You clicked the most notifications but spent the least time on each. No single type dominated — you just needed to clear them all. Check, dismiss, return."
+    },
+    "fortress": {
+      "label": "The Fortress",
+      "subtitle": "Focus Lock Chronotype",
+      "icon": "🏰",
+      "color": "#00d4aa",
+      "identity": "Nothing got through. Either you've trained this, or you've learned to shut it all out.",
+      "mechanism": null,
+      "description": "You ignored almost everything. Your mouse stayed in the task area, your performance barely changed under pressure, and you recovered instantly in silence."
+    },
+    "drifter": {
+      "label": "The Drifter",
+      "subtitle": "Internal Fade Chronotype",
+      "icon": "🌊",
+      "color": "#ff9f43",
+      "identity": "You didn't click anything. But you still slowed down. Focus dissolved from the weight of having too many things to track.",
+      "mechanism": "Cognitive load accumulates even from notifications you ignore — your brain still processes them.",
+      "description": "You resisted clicking, but your performance still degraded. Your mouse trajectory grew scattered, your keystrokes hesitated more, and recovery took longest despite ignoring distractions."
+    }
+  }
+}

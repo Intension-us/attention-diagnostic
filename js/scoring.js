@@ -36,7 +36,7 @@
     const perfScore = calcPerformanceDelta(phases);
     const distractScore = calcDistractionScore(phases);
     const passiveScore = calcPassiveScore(passive);
-    const raw = perfScore * 0.60 + distractScore * 0.25 + passiveScore * 0.15;
+    const raw = perfScore * 0.55 + distractScore * 0.30 + passiveScore * 0.15;
     const attentionSeconds = Math.round(15 + (raw / 100) * 60);
     const clamped = Math.max(15, Math.min(75, attentionSeconds));
     const allClicked = [
@@ -44,38 +44,77 @@
       ...(phases.cascade.notificationsClicked || [])
     ];
     const gradualDrift = phases.cascade.time > phases.clean.time * 2 && allClicked.length <= 1;
-    const profileType = classifyProfile(allClicked, gradualDrift);
+    const profile = classifyProfile(allClicked, gradualDrift, phases);
     const era = mapToEra(clamped);
     return {
       raw: Math.round(raw),
       attentionSeconds: clamped,
       era: era.label,
       eraYear: era.year,
-      profileType,
+      profileType: profile.primary,
+      secondaryType: profile.secondary,
       percentile: 0,
       distractionBreakdown: buildBreakdown(allClicked)
     };
   }
 
-  function classifyProfile(clickedNotifications, gradualDrift) {
-    if (clickedNotifications.length === 0) return 'focus_fortress';
-    if (gradualDrift) return 'slow_drifter';
+  function classifyProfile(clickedNotifications, gradualDrift, phases) {
+    const result = { primary: 'drifter', secondary: null };
+
+    // No clicks at all
+    if (clickedNotifications.length === 0) {
+      const cleanTime = phases?.clean?.time || 1;
+      const cascadeTime = phases?.cascade?.time || 0;
+      const perfDelta = cascadeTime / Math.max(cleanTime, 1);
+      // Low delta = true fortress, high delta = drifter
+      result.primary = perfDelta < 1.5 ? 'fortress' : 'drifter';
+      return result;
+    }
+
+    if (gradualDrift && clickedNotifications.length <= 1) {
+      result.primary = 'drifter';
+      return result;
+    }
+
+    // Categorize clicks
     const counts = {};
     clickedNotifications.forEach(n => {
       const cat = n.category || 'other';
       counts[cat] = (counts[cat] || 0) + 1;
     });
     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const total = clickedNotifications.length;
+
+    // Checker pattern: many clicks, short dwell, no dominant category
+    const avgDwell = clickedNotifications.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0) / total;
+    if (total >= 4 && avgDwell < 2000 && sorted.length >= 2) {
+      const topRatio = sorted[0][1] / total;
+      if (topRatio < 0.5) {
+        result.primary = 'checker';
+        result.secondary = categoryToType(sorted[0][0]);
+        return result;
+      }
+    }
+
+    // Dominant category
     const dominant = sorted[0];
-    const dominanceRatio = dominant[1] / clickedNotifications.length;
-    if (dominanceRatio < 0.4) return 'slow_drifter';
-    switch (dominant[0]) {
-      case 'social': return 'social_puller';
-      case 'content': return 'curiosity_rabbit';
-      case 'work':
-      case 'promo':
-        return 'notification_checker';
-      default: return 'slow_drifter';
+    const dominanceRatio = dominant[1] / total;
+    if (dominanceRatio >= 0.4) {
+      result.primary = categoryToType(dominant[0]);
+      if (sorted.length > 1) result.secondary = categoryToType(sorted[1][0]);
+    } else {
+      result.primary = 'checker';
+    }
+
+    return result;
+  }
+
+  function categoryToType(cat) {
+    switch (cat) {
+      case 'social': return 'magnet';
+      case 'content': return 'rabbit';
+      case 'work': case 'promo': return 'checker';
+      default: return 'drifter';
     }
   }
 
