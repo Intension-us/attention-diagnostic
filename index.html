@@ -4,25 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Attention Diagnostic — Intension</title>
-  <meta name="description" content="Measure your attention span in 2.5 minutes. A viral diagnostic by Intension.">
+  <meta name="description" content="How focused are you? A 60-second attention game by Intension.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/devices.css">
-  <link rel="stylesheet" href="css/chat.css">
+  <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/reveal.css">
-  <link rel="stylesheet" href="css/desktop.css">
-  <link rel="stylesheet" href="css/notifications.css">
-  <link rel="stylesheet" href="css/apps.css">
-  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
   <canvas id="canvas-overlay"></canvas>
-  <div id="phase-onboarding" class="phase"></div>
-  <div id="phase-experience" class="phase"></div>
-  <div id="phase-debrief" class="phase"></div>
+
+  <div id="phase-intro" class="phase"></div>
+  <div id="phase-game" class="phase"></div>
   <div id="phase-reveal" class="phase"></div>
-  <div id="phase-capture" class="phase"></div>
+
   <footer class="disclaimer" aria-label="Disclaimer" style="
     position: fixed; bottom: 0; left: 0; right: 0;
     padding: 8px 16px; text-align: center;
@@ -33,37 +28,12 @@
     <a href="https://intension.us" style="color: #555; text-decoration: underline;">intension.us</a>
   </footer>
 
-  <!-- Core -->
   <script src="js/main.js"></script>
   <script src="js/canvas.js"></script>
   <script src="js/measurement.js"></script>
   <script src="js/scoring.js"></script>
-  <script src="js/distraction-engine.js"></script>
-  <script src="js/onboarding.js"></script>
+  <script src="js/distractions.js"></script>
+  <script src="js/game.js"></script>
   <script src="js/reveal.js"></script>
-
-  <!-- Desktop environment -->
-  <script src="js/app-icons.js"></script>
-  <script src="js/desktop.js"></script>
-
-  <!-- App renderers -->
-  <script src="js/apps/gmail.js"></script>
-  <script src="js/apps/slack.js"></script>
-  <script src="js/apps/calendar.js"></script>
-  <script src="js/apps/docs.js"></script>
-  <script src="js/apps/spreadsheet.js"></script>
-  <script src="js/apps/messages.js"></script>
-  <script src="js/apps/notes.js"></script>
-  <script src="js/apps/browser.js"></script>
-  <script src="js/apps/maps.js"></script>
-  <script src="js/apps/portal.js"></script>
-  <script src="js/apps/figma.js"></script>
-  <script src="js/apps/pinterest.js"></script>
-  <script src="js/apps/feed.js"></script>
-
-  <!-- Experience orchestration -->
-  <script src="js/task-runner.js"></script>
-  <script src="js/experience.js"></script>
-  <script src="js/debrief.js"></script>
 </body>
 </html>
