@@ -24,6 +24,119 @@
   // ========================================
   // SHARE CARD — Canvas-to-PNG
   // ========================================
+  function drawCardPattern(ctx, W, H, profileType, color) {
+    ctx.save();
+    ctx.strokeStyle = hexToCanvasColor(color, 0.04);
+    ctx.lineWidth = 0.5;
+
+    switch (profileType) {
+      case 'magnet': {
+        // Radiating concentric circles from center
+        const cx = W / 2, cy = H * 0.35;
+        for (let r = 30; r < W * 0.8; r += 18) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Radiating lines
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
+          ctx.lineTo(cx + Math.cos(a) * W * 0.6, cy + Math.sin(a) * W * 0.6);
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'rabbit': {
+        // Spiral from center
+        const cx = W / 2, cy = H * 0.35;
+        ctx.beginPath();
+        for (let t = 0; t < Math.PI * 10; t += 0.05) {
+          const r = t * 8;
+          const x = cx + Math.cos(t) * r;
+          const y = cy + Math.sin(t) * r;
+          if (t === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Small circles at spiral intersections
+        for (let t = 0; t < Math.PI * 8; t += Math.PI / 2) {
+          const r = t * 8;
+          ctx.beginPath();
+          ctx.arc(W / 2 + Math.cos(t) * r, H * 0.35 + Math.sin(t) * r, 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'checker': {
+        // Crosshatch grid
+        const spacing = 24;
+        for (let x = 0; x < W; x += spacing) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = 0; y < H; y += spacing) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+        // Diagonal crosses at intersections
+        ctx.strokeStyle = hexToCanvasColor(color, 0.025);
+        for (let x = 0; x < W; x += spacing) {
+          for (let y = 0; y < H; y += spacing) {
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y - 4);
+            ctx.lineTo(x + 4, y + 4);
+            ctx.moveTo(x + 4, y - 4);
+            ctx.lineTo(x - 4, y + 4);
+            ctx.stroke();
+          }
+        }
+        break;
+      }
+      case 'fortress': {
+        // Hexagonal grid
+        const size = 28;
+        const h = size * Math.sqrt(3);
+        for (let row = -1; row < H / h + 1; row++) {
+          for (let col = -1; col < W / size / 1.5 + 1; col++) {
+            const cx = col * size * 1.5;
+            const cy = row * h + (col % 2 ? h / 2 : 0);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const angle = Math.PI / 3 * i - Math.PI / 6;
+              const px = cx + size * 0.8 * Math.cos(angle);
+              const py = cy + size * 0.8 * Math.sin(angle);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        break;
+      }
+      case 'drifter':
+      default: {
+        // Flowing wave lines
+        for (let y = 20; y < H; y += 20) {
+          ctx.beginPath();
+          for (let x = 0; x < W; x += 2) {
+            const wave = Math.sin(x * 0.015 + y * 0.1) * 8 + Math.sin(x * 0.008 - y * 0.05) * 5;
+            if (x === 0) ctx.moveTo(x, y + wave);
+            else ctx.lineTo(x, y + wave);
+          }
+          ctx.stroke();
+        }
+        break;
+      }
+    }
+    ctx.restore();
+  }
+
   function generateShareCard(chronotype, score, callback) {
     const W = 540, H = 720;
     const canvas = document.createElement('canvas');
@@ -42,6 +155,9 @@
     radGrad.addColorStop(1, 'transparent');
     ctx.fillStyle = radGrad;
     ctx.fillRect(0, 0, W, H);
+
+    // Engraved background pattern (unique per type)
+    drawCardPattern(ctx, W, H, score.profileType || 'drifter', color);
 
     // Outer frame — double border (engraved style)
     ctx.strokeStyle = hexToCanvasColor(color, 0.15);
