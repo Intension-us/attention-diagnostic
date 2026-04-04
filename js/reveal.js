@@ -158,7 +158,7 @@
   PhaseRegistry.register('reveal', runReveal);
 
   async function runReveal() {
-    const scoreResult = window.Scoring.calculateScore(State.phases, State.passive);
+    const scoreResult = window.Scoring.calculateScore(State.phases, State.passive, State.game);
     Object.assign(State.score, scoreResult);
 
     const cohorts = await loadCohorts();
@@ -271,7 +271,7 @@
       <div class="reveal-meta">
         <p>This entire experience was <strong>${timeStr}</strong>.</p>
         <p>In 2004, most people could focus on one task for that long.</p>
-        <p>How many tasks did you just do in that time?<br>How distracted did you feel?</p>
+        <p>How many numbers did you reach?<br>How distracted did you feel?</p>
         <p><em>Isn't it weird how normal it felt?</em></p>
       </div>
     `;
