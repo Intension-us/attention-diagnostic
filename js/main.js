@@ -1,4 +1,4 @@
-// === ATTENTION DIAGNOSTIC v0.2 — main.js ===
+// === ATTENTION DIAGNOSTIC v0.3 — main.js ===
 // Event bus, phase registry, global state, app initialization.
 
 'use strict';
@@ -37,55 +37,59 @@ function createPRNG(seed) {
 // STATE
 // ===========================
 const State = {
-  persona: null,
-  age: null,
-  device: null,
   currentPhase: null,
   sessionSeed: Date.now(),
   rng: null,
+  flags: {
+    liteMode: false,
+    reducedMotion: false
+  },
+  game: {
+    currentNumber: 1,
+    highestReached: 0,
+    streak: 0,
+    maxStreak: 0,
+    streakBreaks: [],
+    tapTimes: [],
+    notificationTaps: [],
+    decoyTaps: 0
+  },
   phases: {
-    clean:    { time: 0, errors: 0, mouseComplexity: 0, tapPrecision: 0, clicks: [] },
-    light:    { time: 0, errors: 0, notificationsClicked: [], hesitationMs: 0, clicks: [] },
-    cascade:  { time: 0, errors: 0, notificationsClicked: [], abandonedTask: false, clicks: [] },
-    recovery: { time: 0, errors: 0, refocusDelta: 0, soughtDistractions: false, clicks: [], timeToFirstAction: 0 }
+    calm:    { avgTapInterval: 0, errors: 0, taps: 0 },
+    creep:   { avgTapInterval: 0, errors: 0, taps: 0, notificationTaps: 0 },
+    chaos:   { avgTapInterval: 0, errors: 0, taps: 0, notificationTaps: 0 },
+    silence: { timeToFirstTap: 0, errors: 0, taps: 0, soughtDistractions: false }
   },
   passive: {
     tabSwitches: 0,
-    keystrokeDynamics: { speeds: [], backspaces: 0, hesitations: 0 },
-    mouseTrajectory: [],
-    gazeData: null,
     externalInterrupts: 0
-  },
-  flags: {
-    disengaged: false, spamClicker: false, leftMidTask: false,
-    cameraEnabled: false, liteMode: false, reducedMotion: false
   },
   score: {
     raw: 0, attentionSeconds: 0, era: '', eraYear: 0,
-    profileType: '', percentile: 0, distractionBreakdown: {}
+    profileType: '', secondaryType: null, percentile: 0, distractionBreakdown: {}
   },
   reset() {
-    this.persona = null;
-    this.age = null;
     this.currentPhase = null;
     this.sessionSeed = Date.now();
     this.rng = createPRNG(this.sessionSeed);
-    this.phases = {
-      clean:    { time: 0, errors: 0, mouseComplexity: 0, tapPrecision: 0, clicks: [] },
-      light:    { time: 0, errors: 0, notificationsClicked: [], hesitationMs: 0, clicks: [] },
-      cascade:  { time: 0, errors: 0, notificationsClicked: [], abandonedTask: false, clicks: [] },
-      recovery: { time: 0, errors: 0, refocusDelta: 0, soughtDistractions: false, clicks: [], timeToFirstAction: 0 }
+    this.game = {
+      currentNumber: 1, highestReached: 0, streak: 0, maxStreak: 0,
+      streakBreaks: [], tapTimes: [], notificationTaps: [], decoyTaps: 0
     };
-    this.passive = {
-      tabSwitches: 0,
-      keystrokeDynamics: { speeds: [], backspaces: 0, hesitations: 0 },
-      mouseTrajectory: [],
-      gazeData: null,
-      externalInterrupts: 0
+    this.phases = {
+      calm:    { avgTapInterval: 0, errors: 0, taps: 0 },
+      creep:   { avgTapInterval: 0, errors: 0, taps: 0, notificationTaps: 0 },
+      chaos:   { avgTapInterval: 0, errors: 0, taps: 0, notificationTaps: 0 },
+      silence: { timeToFirstTap: 0, errors: 0, taps: 0, soughtDistractions: false }
+    };
+    this.passive = { tabSwitches: 0, externalInterrupts: 0 };
+    this.score = {
+      raw: 0, attentionSeconds: 0, era: '', eraYear: 0,
+      profileType: '', secondaryType: null, percentile: 0, distractionBreakdown: {}
     };
     this.flags = {
-      disengaged: false, spamClicker: false, leftMidTask: false,
-      cameraEnabled: false, liteMode: false, reducedMotion: false
+      liteMode: detectLiteMode(),
+      reducedMotion: detectReducedMotion()
     };
   }
 };
@@ -93,12 +97,6 @@ const State = {
 // ===========================
 // DEVICE DETECTION
 // ===========================
-function detectDevice() {
-  const hasTouch = navigator.maxTouchPoints > 0;
-  const isNarrow = window.innerWidth <= 768;
-  return (hasTouch && isNarrow) ? 'phone' : 'mac';
-}
-
 function detectLiteMode() {
   const cores = navigator.hardwareConcurrency || 4;
   const memory = navigator.deviceMemory || 4;
@@ -114,9 +112,7 @@ function detectReducedMotion() {
 // ===========================
 const PhaseRegistry = {
   _phases: {},
-  register(name, runFn) {
-    this._phases[name] = runFn;
-  },
+  register(name, runFn) { this._phases[name] = runFn; },
   async run(name) {
     if (!this._phases[name]) throw new Error(`Unknown phase: ${name}`);
     State.currentPhase = name;
@@ -130,21 +126,13 @@ const PhaseRegistry = {
 // ===========================
 // APP INIT
 // ===========================
-const PHASE_ORDER = ['onboarding', 'experience', 'debrief', 'reveal'];
+const PHASE_ORDER = ['intro', 'game', 'reveal'];
 
 async function startApp() {
-  console.log('[DIAG] startApp called');
-  console.log('[DIAG] Registered phases:', Object.keys(PhaseRegistry._phases));
   State.reset();
-  State.device = detectDevice();
-  console.log('[DIAG] Device:', State.device);
-  State.flags.liteMode = detectLiteMode();
-  State.flags.reducedMotion = detectReducedMotion();
   for (const phase of PHASE_ORDER) {
-    console.log(`[DIAG] Starting phase: ${phase}`);
     try {
       await PhaseRegistry.run(phase);
-      console.log(`[DIAG] Phase ${phase} completed. Persona: ${State.persona}`);
     } catch (e) {
       console.error(`[DIAG] Phase ${phase} FAILED:`, e);
       break;
@@ -152,7 +140,6 @@ async function startApp() {
   }
 }
 
-// Wait for all scripts to load before starting
 window.addEventListener('load', startApp);
 
-window.App = { EventBus, State, PhaseRegistry, createPRNG, detectDevice };
+window.App = { EventBus, State, PhaseRegistry, createPRNG };
