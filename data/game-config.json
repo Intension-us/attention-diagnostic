@@ -1,1 +1,18 @@
-{}
+{
+  "phases": {
+    "calm":    { "duration": 10, "numberDrift": 0, "decoys": 0, "notifications": 0, "screenShake": false, "colorPulse": false, "haptics": false },
+    "creep":   { "duration": 15, "numberDrift": 0.3, "decoys": 2, "notifications": 2, "screenShake": false, "colorPulse": false, "haptics": false },
+    "chaos":   { "duration": 25, "numberDrift": 1.0, "decoys": 5, "notifications": 8, "screenShake": true, "colorPulse": true, "haptics": true },
+    "silence": { "duration": 10, "numberDrift": 0, "decoys": 0, "notifications": 0, "screenShake": false, "colorPulse": false, "haptics": false }
+  },
+  "notifications": [
+    { "type": "text", "category": "social", "icon": "💬", "from": "Mom", "preview": "Are you free for dinner t...", "position": "top" },
+    { "type": "social", "category": "social", "icon": "❤️", "from": "Instagram", "preview": "Alex liked your photo", "position": "top" },
+    { "type": "call", "category": "social", "icon": "📱", "from": "Mom", "preview": "Incoming call...", "overlay": true, "position": "center" },
+    { "type": "email", "category": "work", "icon": "📧", "from": "Sarah Chen", "preview": "Re: Project deadline moved", "position": "top" },
+    { "type": "badge", "category": "work", "icon": "💬", "from": "Slack", "preview": "5 new messages in #general", "position": "top" },
+    { "type": "group", "category": "social", "icon": "👥", "from": "Group Chat", "preview": "3 new messages", "position": "top" },
+    { "type": "calendar", "category": "work", "icon": "📅", "from": "Calendar", "preview": "Team standup in 5 min", "position": "top" },
+    { "type": "promo", "category": "promo", "icon": "🛵", "from": "DoorDash", "preview": "Your order is nearby!", "position": "top" }
+  ]
+}
