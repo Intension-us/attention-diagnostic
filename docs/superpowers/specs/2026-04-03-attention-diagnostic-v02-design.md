@@ -357,23 +357,126 @@ Profile classification uses which distraction *types* got the highest engagement
 
 ---
 
-## What v0.2 Does NOT Include
+## v0.3 Scope — First Playtest Feedback (April 4, 2026)
 
-- Real backend / data aggregation (all synthetic baselines)
-- AI-powered onboarding (structured chat that feels conversational)
-- Real peer comparison data (synthetic cohorts only)
-- Analytics or telemetry
-- Backend email processing (localStorage only)
-- Multiple runs with score tracking over time
-- "Try it on your other device" re-engagement flow
+v0.2 skeleton proves the architecture (event bus, phase registry, data-driven distractions, scoring, reveal). First playtest identified critical experience gaps between the skeleton and the vision. Everything below is prioritized for v0.3.
+
+### P0: Tasks must feel like real work (not just "find the right email")
+
+**Current problem:** Each phase is: scan a list, click the correct item. Takes 3-5 seconds. Total experience ~25 seconds instead of 2.5 minutes. No cognitive load means distractions cost nothing.
+
+**Required:**
+- Multi-step workflows per phase: open an app → find a thing → perform an action → switch contexts → complete the chain
+- Examples: read an email → extract a date → enter it in a calendar → confirm. Find a Slack message → copy a link → paste into a doc → submit.
+- Tasks should take 20-30 seconds of genuine focus, not 3-second pattern matching
+- Different app contexts per step (Mail → Calendar → Slack → Docs) to simulate real context switching
+- The task difficulty should make distractions actually costly — you lose your place, forget what you were doing
+
+### P0: Environmental immersion
+
+**Current problem:** Mac shell floats on a black void. Doesn't feel like work.
+
+**Required:**
+- Desktop wallpaper with app icons in the dock
+- Multiple windows visible (not just one Mail window)
+- Background environment: open office image/video behind the mock UI, ambient sounds (typing, chatter, phone ringing)
+- Conor specifically: "desktop is way more about environment — most offices are open floor plan"
+- Consider: a generated/sourced video loop of an office environment as the canvas background layer
+- People walking by, colleague interruptions as a distraction type (not just notifications)
+
+### P0: Experience duration must hit 2.5 minutes
+
+**Required:**
+- Transition screens between phases explaining what's about to happen
+- "Phase 1: Let's establish your baseline. Complete this task as quickly and accurately as you can."
+- Brief breathing room between phases (3-5 seconds)
+- Tasks themselves must take 20-30 seconds each
+- Distractions need time to accumulate and create pressure
+
+### P1: Notifications must be realistic
+
+**Current problem:** Small text banners with emoji icons don't trigger the visceral "I need to check that" response.
+
+**Required:**
+- Actual app icons (SVG/PNG for Slack, iMessage, Instagram, etc.) not emoji
+- Proper macOS/iOS notification sizing, blur, and interaction affordances
+- Audio pings (optional, with unmute prompt)
+- Typing indicators, read receipts, "someone is typing..." in chat
+- Delivery alerts with real brand styling (DoorDash, Uber Eats)
+- Notification stacking that matches real OS behavior
+
+### P1: Real-time narration (Distraction Reveal framing)
+
+**Current problem:** No explanation of what's being tested. User doesn't know what happened until the reveal.
+
+**Required:**
+- Brief context-setting before each phase
+- After Phase 1: "That was your baseline. You completed it in X seconds."
+- During Phases 2-3: subtle real-time annotations — "You just checked a notification. That's 4.2 seconds of context switch."
+- The experience should narrate what's happening to you AS it happens (Conor's Distraction Reveal approach)
+- Post-experience: explicit walkthrough of what each phase measured and why
+
+### P1: Profile reveal must create the aha moment
+
+**Current problem:** "The Slow Drifter — you lose focus gradually, not from notifications, but from within" is poetic but doesn't land.
+
+**Required:**
+- Specific behavioral data: "You checked 3 notifications in 30 seconds. Each cost you 4.2 seconds of refocus time."
+- Behavioral mirror: "You opened the Slack notification before finishing the email. This pattern costs knowledge workers 23 minutes per interruption."
+- Contextualized score: "24 seconds means you switch tasks ~150 times in a workday"
+- Profile descriptions must be transparent about implications, not vague
+- The explicit "this is what this means about you" moment — not poetry, clarity
+
+### P1: Randomization and replayability
+
+**Current problem:** Same emails, same distractions, same order every time.
+
+**Required:**
+- Larger pools of tasks and distractions per persona, randomly sampled per run
+- Different workflow sequences per run
+- Seeded randomization so scores are comparable but experiences feel fresh
+- "Your score may change as you retake — and as more people contribute data"
+
+### P2: More persona depth
+
+**Current problem:** 4 broad buckets (Student, Knowledge Worker, Creative, Other). "Other" is a catch-all that doesn't resonate.
+
+**Consider:**
+- Sub-personas or follow-up questions: "What kind of knowledge worker? Manager / IC / Sales / Ops"
+- Persona-specific workflows that feel authentic (not generic inbox sorting for everyone)
+- More distraction profile types beyond 5
+
+### P2: Real Mac desktop emulation
+
+**Consider:**
+- Dock with app icons
+- Menu bar with clock, WiFi, battery
+- Multiple draggable/stackable windows
+- Spotlight search, Finder, actual app chrome (not just "Mail")
+- File system navigation as a task type
+
+---
+
+## What v0.2 Skeleton Achieved
+
+The following are validated and carry forward:
+- Event bus + phase registry architecture (extensible, modular)
+- Data-driven distraction scheduling from JSON config
+- 3-layer composite scoring (performance delta, susceptibility, passive signals)
+- Profile classification system (5 types)
+- Particle convergence number reveal (compelling visual)
+- Era timeline and peer comparison (good framing)
+- Canvas overlay + DOM shell rendering model
+- Dark theme + teal/amber color system
+- Privacy-first, client-side only, zero dependencies
 
 ---
 
 ## Deployment
 
-- Static host (Vercel, Netlify, or similar)
-- Open `index.html` directly for local dev, or `python3 -m http.server 8847`
-- OG image + favicon required before launch
+- **Live preview:** Deployed to Vercel for Conor review
+- Local dev: `python3 -m http.server 8847`
+- OG image + favicon required before public launch
 - Share URL encodes: score + profile type + era (query params, no PII)
 
 ---
@@ -405,3 +508,4 @@ This spec is the foundation document. On Primitive:
 - Gloria Mark attention span research
 - v0.1 "One Dot" codebase (particle system, scoring, era mapping)
 - Eyes on AI (eyesonai.org) reference implementation
+- First playtest feedback (Ian, April 4 2026)
