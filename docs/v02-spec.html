@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention Diagnostic v0.2 — Experience Spec</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0f;
+    color: #e0e0e0;
+    line-height: 1.6;
+    padding: 40px 20px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .subtitle { color: #888; font-size: 15px; margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 600; color: #fff; margin: 32px 0 16px; }
+  h3 { font-size: 16px; font-weight: 600; color: #fff; margin: 16px 0 8px; }
+  p { margin: 8px 0; color: #ccc; font-size: 14px; }
+  ul { margin: 8px 0 8px 20px; color: #bbb; font-size: 14px; }
+  li { margin: 4px 0; }
+  code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #00d4aa; }
+  strong { color: #fff; }
+
+  /* Constraint pills */
+  .constraints {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px;
+  }
+  .pill {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #ccc;
+  }
+
+  /* Expandable sections */
+  .expandable {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .expand-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .expand-header:hover { background: rgba(255,255,255,0.04); }
+  .expand-icon { font-size: 20px; width: 32px; text-align: center; flex-shrink: 0; }
+  .expand-title { flex: 1; }
+  .expand-title h3 { margin: 0; font-size: 17px; }
+  .expand-title p { margin: 2px 0 0; color: #888; font-size: 13px; }
+  .expand-meta {
+    display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+  }
+  .tag {
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  }
+  .tag-time { background: rgba(0,212,170,0.15); color: #00d4aa; }
+  .tag-phase { background: rgba(165,94,234,0.15); color: #a55eea; }
+  .expand-arrow { color: #666; font-size: 14px; transition: transform 0.3s; }
+  .expandable.open .expand-arrow { transform: rotate(180deg); }
+  .expand-body {
+    max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+  }
+  .expandable.open .expand-body { max-height: 3000px; }
+  .expand-content { padding: 0 20px 20px; }
+
+  /* Flow steps */
+  .flow-step {
+    display: flex; gap: 14px; padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(0,212,170,0.15); color: #00d4aa;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+  }
+  .step-num.amber { background: rgba(255,159,67,0.15); color: #ff9f43; }
+  .step-num.red { background: rgba(255,71,87,0.15); color: #ff4757; }
+  .step-num.purple { background: rgba(165,94,234,0.15); color: #a55eea; }
+  .step-num.white { background: rgba(255,255,255,0.1); color: #fff; }
+  .step-num.gold { background: rgba(255,215,0,0.15); color: #ffd700; }
+  .step-content h4 { font-size: 14px; color: #fff; margin: 0 0 4px; }
+  .step-content p { font-size: 13px; color: #999; margin: 0; }
+
+  /* Signal grid */
+  .signals {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0;
+  }
+  @media (max-width: 600px) { .signals { grid-template-columns: 1fr; } }
+  .signal-card {
+    background: rgba(255,255,255,0.03); border-radius: 10px; padding: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .signal-card h4 { font-size: 13px; margin: 0 0 8px; }
+  .signal-card ul { margin: 0; padding-left: 16px; }
+  .signal-card li { font-size: 12px; color: #999; margin: 3px 0; }
+  .signal-card li::marker { content: '⚡ '; }
+  .signal-card.passive li::marker { content: '🖱 '; }
+  .signal-card.eye li::marker { content: '👁 '; }
+
+  /* Profile types grid */
+  .profiles {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0;
+  }
+  .profile-card {
+    padding: 12px 14px; background: rgba(255,255,255,0.04); border-radius: 8px;
+  }
+  .profile-card strong { font-size: 14px; }
+  .profile-card span { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+
+  /* File tree */
+  .file-tree {
+    background: #111; border-radius: 10px; padding: 20px;
+    font-family: 'SF Mono', 'Fira Code', monospace; font-size: 13px;
+    line-height: 1.8; color: #999; margin: 12px 0;
+    overflow-x: auto;
+  }
+  .file-tree .dir { color: #ff9f43; }
+  .file-tree .file { color: #00d4aa; }
+  .file-tree .desc { color: #555; }
+
+  /* Share card mockup */
+  .share-card {
+    background: linear-gradient(135deg, #111 0%, #1a1a2e 100%);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+    padding: 20px; margin: 12px 0; font-size: 14px;
+  }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 32px 0; }
+
+  /* Strengths / Risks */
+  .sr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  @media (max-width: 600px) { .sr-grid { grid-template-columns: 1fr; } }
+  .strengths, .risks {
+    padding: 14px; border-radius: 10px; font-size: 13px;
+  }
+  .strengths { background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.15); }
+  .risks { background: rgba(255,71,87,0.06); border: 1px solid rgba(255,71,87,0.15); }
+  .strengths h4 { color: #00d4aa; margin: 0 0 8px; font-size: 13px; }
+  .risks h4 { color: #ff4757; margin: 0 0 8px; font-size: 13px; }
+  .strengths li, .risks li { margin: 4px 0; color: #ccc; }
+  .strengths li::marker { content: '+ '; color: #00d4aa; }
+  .risks li::marker { content: '- '; color: #ff4757; }
+
+  /* Callout box */
+  .callout {
+    padding: 16px 20px; border-radius: 10px; margin: 16px 0; font-size: 14px;
+  }
+  .callout-teal { background: rgba(0,212,170,0.08); border-left: 3px solid #00d4aa; }
+  .callout-amber { background: rgba(255,159,67,0.08); border-left: 3px solid #ff9f43; }
+  .callout-purple { background: rgba(165,94,234,0.08); border-left: 3px solid #a55eea; }
+  .callout-red { background: rgba(255,71,87,0.08); border-left: 3px solid #ff4757; }
+
+  /* JSON block */
+  .json-block {
+    background: #111; border-radius: 10px; padding: 16px;
+    font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px;
+    line-height: 1.7; color: #999; margin: 12px 0; overflow-x: auto;
+    white-space: pre;
+  }
+  .json-key { color: #00d4aa; }
+  .json-str { color: #ff9f43; }
+  .json-num { color: #a55eea; }
+</style>
+</head>
+<body>
+
+<h1>Attention Diagnostic v0.2</h1>
+<p class="subtitle">Experience Design & Technical Architecture — April 3, 2026</p>
+
+<div class="constraints">
+  <span class="pill">⏱ ~2.5 min total</span>
+  <span class="pill">🔒 Fully client-side</span>
+  <span class="pill">📦 Zero dependencies</span>
+  <span class="pill">📱 Phone + 💻 Mac paths</span>
+  <span class="pill">🎯 Privacy-first</span>
+</div>
+
+<div class="callout callout-teal">
+  <strong>Hybrid Approach:</strong> Obstacle Course structure (competitive, measurable) × Simulated Morning personalization (persona-specific, emotionally resonant) × Distraction Reveal framing (provocative, educational).
+</div>
+
+<p>A viral web experience that measures attention through a persona-specific digital obstacle course. Users complete realistic micro-tasks on a simulated device while distractions escalate. The experience IS the measurement — users don't know they're being tested until the reveal reframes everything.</p>
+
+<p><strong>Meta constraint:</strong> The total runtime is ~2.5 minutes — deliberately the length attention spans used to be (2004 baseline). The reveal makes this explicit.</p>
+
+<hr>
+
+<h2>🏁 Experience Flow</h2>
+<p>Six phases. Expand each for full breakdown.</p>
+
+<!-- Phase 0: Onboarding -->
+<div class="expandable open">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">💬</div>
+    <div class="expand-title">
+      <h3>Phase 0 — Onboarding</h3>
+      <p>"Tell me about yourself." Conversational chat UI → persona routing.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">15-20s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <p>Typing animation, chat bubbles, natural language prompts — but answers are structured selections underneath. No AI backend required.</p>
+
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>"Hey — what do you do?"</h4>
+          <p>[Student / Knowledge Worker / Creative / Other] — sets persona bucket, determines task content and distraction templates for the entire experience.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Age range (optional)</h4>
+          <p>For normative peer comparison in the reveal. Not scored.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Device auto-detection</h4>
+          <p>No question asked. <code>userAgent</code> + <code>innerWidth</code> + <code>maxTouchPoints</code>. Mobile → phone shell. Desktop → Mac shell. Tablet → phone.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>Framing shown to user:</strong><br>
+        "This will take about 2.5 minutes."<br>
+        "It will be mentally taxing."<br>
+        "We're simulating a work day's worth of distractions in 2 minutes."
+      </div>
+
+      <p style="color: #ff9f43; font-size: 13px;">⚡ First passive signal: keystroke dynamics captured during any free-text input (typing speed, backspace frequency, hesitation).</p>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 1: Clean Baseline -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">✅</div>
+    <div class="expand-title">
+      <h3>Phase 1 — Clean Task (Baseline)</h3>
+      <p>Simple realistic task. Zero distractions. Establishes your baseline.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">20-30s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <p>User sees their device mock (phone or Mac). Given a simple, realistic task with <strong>zero distractions</strong>.</p>
+
+      <h4 style="margin-top: 12px;">Persona-specific tasks:</h4>
+      <ul>
+        <li><strong>Knowledge Worker:</strong> "Find the email from Sarah about the project deadline and tap it"</li>
+        <li><strong>Student:</strong> "Find your assignment due date in the student portal"</li>
+        <li><strong>Creative:</strong> "Find the reference image your client sent"</li>
+        <li><strong>Other:</strong> "Find the confirmation email for your upcoming appointment"</li>
+      </ul>
+
+      <div class="signal-card" style="margin-top: 12px;">
+        <h4 style="color: #00d4aa;">📊 Baseline Metrics Captured</h4>
+        <ul>
+          <li>Task completion time</li>
+          <li>Click/tap accuracy</li>
+          <li>Mouse trajectory complexity (desktop) / tap precision (mobile)</li>
+          <li>Error rate</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 2: Light Noise -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🔔</div>
+    <div class="expand-title">
+      <h3>Phase 2 — Light Noise (The Creep)</h3>
+      <p>Same difficulty. 2-3 notifications start arriving organically.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">25s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <p>Same difficulty task, but 2-3 persona-specific notifications start arriving. Spaced out, not overwhelming. The creep begins.</p>
+
+      <h4 style="margin-top: 12px;">Example distractions:</h4>
+      <ul>
+        <li>A text from a friend</li>
+        <li>A badge count ticking up</li>
+        <li>A typing indicator appears in a messaging app</li>
+        <li>A news push notification</li>
+      </ul>
+
+      <div class="signal-card" style="margin-top: 12px;">
+        <h4 style="color: #ff9f43;">📊 Measured</h4>
+        <ul>
+          <li>Did you click any notification? Which type?</li>
+          <li>How much slower vs baseline?</li>
+          <li>Mouse hesitation near notification area (desktop)</li>
+          <li>Time hovering on distractions vs task area</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 3: The Cascade -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🌊</div>
+    <div class="expand-title">
+      <h3>Phase 3 — The Cascade (Full Barrage)</h3>
+      <p>Harder task + full distraction barrage. This is where most people crack.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">30s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <p>Harder task combined with a full distraction barrage — persona-curated from the template library.</p>
+
+      <h4 style="margin-top: 12px;">Distraction types:</h4>
+      <ul>
+        <li>Incoming call overlay (takes over screen)</li>
+        <li>5+ notifications stacking rapidly</li>
+        <li>"Someone viewed your profile" social proof nudge</li>
+        <li>DoorDash / Uber Eats delivery alert</li>
+        <li>Group chat blowing up (multiple messages in quick succession)</li>
+        <li>Audio ping (if unmuted)</li>
+        <li>Calendar reminder popup</li>
+        <li>Typing indicators in multiple apps</li>
+      </ul>
+
+      <div class="signal-card" style="margin-top: 12px;">
+        <h4 style="color: #ff4757;">📊 Measured</h4>
+        <ul>
+          <li>Performance degradation — completion time inflation, error rate spike</li>
+          <li>Which notifications engaged with (distraction susceptibility by type)</li>
+          <li>Task abandonment (did you stop the task entirely?)</li>
+          <li>Click sequence (did you spiral into notifications?)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 4: Recovery -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🤫</div>
+    <div class="expand-title">
+      <h3>Phase 4 — Recovery (The Silence)</h3>
+      <p>Everything stops. Clean task. Measure: how long until you return to baseline?</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">15-20s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <p>All distractions stop. Clean task again. Screen goes quiet.</p>
+
+      <div class="callout callout-purple">
+        <strong>Refocus time</strong> — one of the strongest attention signals. Task 4 vs Task 1 delta tells you how much cognitive residue the distractions left behind.
+      </div>
+
+      <div class="signal-card" style="margin-top: 12px;">
+        <h4 style="color: #a55eea;">📊 Measured</h4>
+        <ul>
+          <li>Time to return to baseline performance</li>
+          <li>Do you seek out distractions when they stop? (clicking where notifications were)</li>
+          <li>Do you check where the notifications went?</li>
+          <li>Time-to-first-action after silence begins</li>
+          <li>Performance delta from Phase 1 baseline</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 5: The Reveal -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🪞</div>
+    <div class="expand-title">
+      <h3>Phase 5 — The Reveal</h3>
+      <p>Plain English. No jargon. The meta moment.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-time">15-20s</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+
+      <div class="flow-step">
+        <div class="step-num white">5a</div>
+        <div class="step-content">
+          <h4>The Number</h4>
+          <p>"Your estimated attention window is <strong>24 seconds</strong>." Particle convergence effect — dots form the number. "That means you can focus on one thing for 24 seconds before your brain naturally wants to switch."</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num white">5b</div>
+        <div class="step-content">
+          <h4>The Meta Moment</h4>
+          <p>"This entire experience was 2.5 minutes — in 2004, most people could focus on one task for that long. How many tasks did you just do in that time? How distracted did you feel? <em>Isn't it weird how normal it felt?</em>"</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num white">5c</div>
+        <div class="step-content">
+          <h4>Distraction Profile</h4>
+          <p>Classification into one of 5 types based on which distractions got you. (See Social Comparison section below.)</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num white">5d</div>
+        <div class="step-content">
+          <h4>Peer Comparison</h4>
+          <p>Percentile rank by profession and age. Distraction breakdown: "Messages: 4x impact, Visual notifications: 2x, Audio: 1.5x"</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num white">5e</div>
+        <div class="step-content">
+          <h4>Era Timeline</h4>
+          <p>Where your attention lands on the 2004–2024 timeline.</p>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="step-num white">👁</div>
+        <div class="step-content">
+          <h4>Gaze Heatmap (if camera enabled)</h4>
+          <p>Overlay showing where your eyes went during the experience. "Your eyes moved to notifications 12 times without clicking them." This is the viral screenshot moment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 6: Capture -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🚀</div>
+    <div class="expand-title">
+      <h3>Phase 6 — Capture (Share + Convert)</h3>
+      <p>Challenge someone. Get early access. Drive the viral loop.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="tag tag-phase">open-ended</span>
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <h4>Share mechanics (viral loop):</h4>
+      <ul>
+        <li><strong>Challenge someone</strong> — Web Share API → clipboard fallback</li>
+        <li><strong>Network effect:</strong> "The more people take this, the better your score gets. Send it to 3 friends."</li>
+      </ul>
+
+      <div class="share-card">
+        🏁 I scored <strong>24s</strong> on the Intension Attention Diagnostic. Messages got me 4x more than anything else. I'm a <strong>'Social Puller.'</strong> What's your distraction type?
+      </div>
+
+      <h4>Conversion (Intension funnel):</h4>
+      <ul>
+        <li>"This was 2.5 minutes. The Mac app tracks 170+ signals, 24/7."</li>
+        <li>Early access CTA → Intension waitlist</li>
+        <li>Framed as reward: "Everyone who completes this gets early access"</li>
+      </ul>
+
+      <h4>Data handling:</h4>
+      <ul>
+        <li>Score + profile type → localStorage only</li>
+        <li>Share URL encodes: score + profile type + era — no PII, no timestamps</li>
+        <li>Email capture optional, localStorage only (no backend in v0.2)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Social Comparison -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">📊</div>
+    <div class="expand-title">
+      <h3>Social Comparison System</h3>
+      <p>Distraction profile types + percentile ranks. Spotify Wrapped energy.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <h4>Distraction Profile Types</h4>
+      <p>Personality-test energy. Most shareable. People WANT to tell others their type.</p>
+      <div class="profiles">
+        <div class="profile-card"><strong style="color: #ff9f43;">The Social Puller</strong><span>Messages/DMs get you</span></div>
+        <div class="profile-card"><strong style="color: #ff9f43;">The Curiosity Rabbit</strong><span>You click every link</span></div>
+        <div class="profile-card"><strong style="color: #ff9f43;">The Notification Checker</strong><span>Badges own you</span></div>
+        <div class="profile-card"><strong style="color: #00d4aa;">The Focus Fortress</strong><span>Nothing gets through</span></div>
+        <div class="profile-card" style="grid-column: span 2;"><strong style="color: #a55eea;">The Slow Drifter</strong><span>You lose focus gradually, not from notifications</span></div>
+      </div>
+
+      <h4 style="margin-top: 16px;">Classification Logic</h4>
+      <ul>
+        <li>Messages/DMs dominant engagement → Social Puller</li>
+        <li>Links/content dominant → Curiosity Rabbit</li>
+        <li>Badges/counts dominant → Notification Checker</li>
+        <li>Low engagement across all types → Focus Fortress</li>
+        <li>Gradual drift, no single trigger → Slow Drifter</li>
+      </ul>
+
+      <h4 style="margin-top: 16px;">Percentile Rank</h4>
+      <ul>
+        <li>Overall percentile</li>
+        <li>By profession: "72nd among engineers"</li>
+        <li>By age: "55th among 25-34"</li>
+      </ul>
+
+      <h4 style="margin-top: 16px;">Network Effect</h4>
+      <p>Every person who takes it improves the dataset. Percentiles shift. New profession categories emerge. This is the "send it to your friends" loop — the more people take it, the more meaningful YOUR score becomes.</p>
+      <p style="color: #888; font-size: 13px;">v0.2 uses synthetic baseline data. Real aggregation in future versions.</p>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Eye Tracking -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">👁️</div>
+    <div class="expand-title">
+      <h3>Eye Tracking: Invisible Calibration</h3>
+      <p>WebGazer self-calibrates from clicks. No setup step. User never knows.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <h4>How it works</h4>
+      <p>Every click during the experience = calibration point. By Phase 2 (~45s in), 10-15 calibration points accumulated = usable gaze tracking. No separate calibration step. No "look at the dots." The user never knows calibration is happening.</p>
+
+      <h4 style="margin-top: 12px;">Camera permission</h4>
+      <p>Framed as: "Enable camera for deeper attention insights. Processing happens on your device. Never stored, never sent."</p>
+      <p style="color: #888; font-size: 13px;">~3MB MediaPipe model lazy-loaded after initial page render. Doesn't block experience start.</p>
+
+      <h4 style="margin-top: 12px;">Without camera (still strong)</h4>
+      <ul>
+        <li>Mouse position as gaze proxy (desktop) — 88% correlation in task-focused scenarios</li>
+        <li>Tap position + timing (mobile)</li>
+        <li>All other passive signals still work</li>
+        <li>Score is ~80% as informative without camera</li>
+      </ul>
+
+      <div class="callout callout-teal" style="margin-top: 12px;">
+        <strong>Key design decision:</strong> The "no camera" path is <strong>first-class, not degraded</strong>. Reveal omits gaze heatmap and uses mouse trajectory instead. If calibration quality is poor, user sees: "Gaze tracking wasn't accurate enough this time — showing mouse trajectory instead." No silent degradation.
+      </div>
+
+      <h4 style="margin-top: 12px;">The viral moment</h4>
+      <p>The gaze heatmap at the end. Showing someone WHERE their eyes went — especially that they looked at distractions they didn't click — is the screenshot-worthy, shareable moment.</p>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Measurable Signals -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">📐</div>
+    <div class="expand-title">
+      <h3>Measurement & Scoring Architecture</h3>
+      <p>Three signal layers → composite score → attention seconds → profile.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <div class="signals">
+        <div class="signal-card">
+          <h4 style="color: #00d4aa;">Active Signals (from tasks) — 60%</h4>
+          <ul>
+            <li>Task completion time per phase</li>
+            <li>Error rate per phase</li>
+            <li>Which notifications clicked (type + timing)</li>
+            <li>Refocus time (Phase 4 vs Phase 1 delta)</li>
+            <li>Task abandonment events</li>
+          </ul>
+        </div>
+        <div class="signal-card passive">
+          <h4 style="color: #a55eea;">Passive Signals — 15%</h4>
+          <ul>
+            <li>Mouse trajectory complexity / cursor drift</li>
+            <li>Tap precision (mobile)</li>
+            <li>Time hovering on distractions vs task</li>
+            <li>Tab visibility changes</li>
+            <li>Keystroke dynamics degradation</li>
+          </ul>
+        </div>
+        <div class="signal-card">
+          <h4 style="color: #ff9f43;">Distraction Susceptibility — 25%</h4>
+          <ul>
+            <li>Number and type of notifications clicked</li>
+            <li>Time spent on distractions vs task</li>
+            <li>Click sequence patterns</li>
+            <li>Distraction-seeking behavior in recovery</li>
+          </ul>
+        </div>
+        <div class="signal-card eye">
+          <h4 style="color: #ffd700;">Eye Tracking (optional, boosts passive)</h4>
+          <ul>
+            <li>Where eyes go when notification appears</li>
+            <li>Fixation time on distractions vs task</li>
+            <li>Gaze drift during recovery phase</li>
+            <li>Eyes tracking things you didn't click</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 16px;">Scoring Pipeline</h4>
+      <p><code>Active (60%) + Susceptibility (25%) + Passive (15%)</code> → composite raw score → <strong>attention seconds (15-75s range)</strong> → era mapping → profile classification.</p>
+
+      <h4 style="margin-top: 12px;">Era Mapping</h4>
+      <ul>
+        <li>≥60s → 2004 "The Before Times"</li>
+        <li>50-59s → 2008 "The Facebook Era"</li>
+        <li>40-49s → 2012 "The Smartphone Shift"</li>
+        <li>30-39s → 2020 "The Scroll Age"</li>
+        <li>&lt;30s → 2024 "The Age of Agents"</li>
+      </ul>
+
+      <h4 style="margin-top: 16px;">Measurement Integrity</h4>
+      <ul>
+        <li><strong>Confounds:</strong> Tab visibility tracked separately from distraction clicks. OS-level interrupts flagged as external.</li>
+        <li><strong>Disengagement:</strong> No interactions >10s → flagged. Spam clicking → excluded. Mid-task departure → caveat in reveal.</li>
+        <li><strong>Repeatability:</strong> Seedable PRNG for jitter. Fixed phase durations. Same persona + device = same sequence.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Technical Architecture -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">🔧</div>
+    <div class="expand-title">
+      <h3>Technical Architecture</h3>
+      <p>HTML/CSS device shells + canvas overlay. Modular vanilla JS.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+
+      <h4>Rendering Model</h4>
+      <div class="sr-grid">
+        <div class="strengths">
+          <h4>DOM Layer (bottom)</h4>
+          <ul>
+            <li>Device shell (phone bezel / Mac chrome)</li>
+            <li>Simulated app UIs (inbox, messages)</li>
+            <li>Notification banners + badges</li>
+            <li>Chat bubbles, task prompts</li>
+            <li>Reveal cards + share buttons</li>
+          </ul>
+        </div>
+        <div style="padding: 14px; border-radius: 10px; background: rgba(165,94,234,0.06); border: 1px solid rgba(165,94,234,0.15);">
+          <h4 style="color: #a55eea; margin: 0 0 8px; font-size: 13px;">Canvas Layer (top)</h4>
+          <ul style="margin: 0; padding-left: 16px;">
+            <li style="margin: 4px 0; color: #ccc; font-size: 13px;">Ambient particle drift</li>
+            <li style="margin: 4px 0; color: #ccc; font-size: 13px;">Phase transition effects</li>
+            <li style="margin: 4px 0; color: #ccc; font-size: 13px;">Number convergence reveal</li>
+            <li style="margin: 4px 0; color: #ccc; font-size: 13px;">Mouse trajectory visualization</li>
+            <li style="margin: 4px 0; color: #ccc; font-size: 13px;">Gaze heatmap overlay</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size: 13px; color: #888;">Canvas uses <code>pointer-events: none</code> — all clicks pass through to DOM.</p>
+
+      <h4 style="margin-top: 20px;">File Structure</h4>
+      <div class="file-tree"><span class="dir">attention-diagnostic/</span>
+  <span class="file">index.html</span>           <span class="desc">— Entry point, phase container, canvas</span>
+  <span class="dir">css/</span>
+    base.css             <span class="desc">— Reset, typography, dark theme</span>
+    devices.css          <span class="desc">— Phone frame, Mac chrome, notifications</span>
+    chat.css             <span class="desc">— Onboarding chat UI</span>
+    reveal.css           <span class="desc">— Results, profile cards, share UI</span>
+  <span class="dir">js/</span>
+    main.js              <span class="desc">— Phase registry + event bus</span>
+    onboarding.js        <span class="desc">— Chat UI, persona routing, device detection</span>
+    device-shell.js      <span class="desc">— Phone/Mac mock renderer</span>
+    distraction-engine.js <span class="desc">— Declarative scheduler, config-driven</span>
+    tasks.js             <span class="desc">— Task renderer (reads from data/)</span>
+    measurement.js       <span class="desc">— Passive signal collection</span>
+    scoring.js           <span class="desc">— Score calc, profile classification</span>
+    reveal.js            <span class="desc">— Results rendering, share cards</span>
+    canvas.js            <span class="desc">— Particles, effects, convergence</span>
+  <span class="dir">data/</span>
+    personas.json        <span class="desc">— Persona → task/distraction mappings</span>
+    distractions.json    <span class="desc">— Notification template library</span>
+    cohorts.json         <span class="desc">— Synthetic baseline data</span>
+  <span class="dir">assets/</span>
+    og-image.png, favicon.ico</div>
+
+      <h4 style="margin-top: 20px;">Distraction Engine (declarative config)</h4>
+      <div class="json-block">{
+  <span class="json-key">"knowledge_worker"</span>: {
+    <span class="json-key">"phone"</span>: {
+      <span class="json-key">"light"</span>: [
+        { <span class="json-key">"type"</span>: <span class="json-str">"text"</span>, <span class="json-key">"from"</span>: <span class="json-str">"Alex"</span>, <span class="json-key">"preview"</span>: <span class="json-str">"hey are you free?"</span>, <span class="json-key">"delay"</span>: <span class="json-str">"5-8s"</span> },
+        { <span class="json-key">"type"</span>: <span class="json-str">"badge"</span>, <span class="json-key">"app"</span>: <span class="json-str">"slack"</span>, <span class="json-key">"count"</span>: <span class="json-num">3</span>, <span class="json-key">"delay"</span>: <span class="json-str">"12-15s"</span> }
+      ],
+      <span class="json-key">"cascade"</span>: [
+        { <span class="json-key">"type"</span>: <span class="json-str">"call"</span>, <span class="json-key">"from"</span>: <span class="json-str">"Mom"</span>, <span class="json-key">"delay"</span>: <span class="json-str">"2-4s"</span>, <span class="json-key">"overlay"</span>: true },
+        { <span class="json-key">"type"</span>: <span class="json-str">"notification_stack"</span>, <span class="json-key">"count"</span>: <span class="json-num">5</span>, <span class="json-key">"interval"</span>: <span class="json-str">"1-2s"</span> }
+      ]
+    }
+  }
+}</div>
+
+      <h4 style="margin-top: 20px;">Performance Guards</h4>
+      <ul>
+        <li>Pause canvas on <code>visibilitychange</code> (tab backgrounded)</li>
+        <li>Cap particles at device-appropriate limits</li>
+        <li>Lite mode for low-end devices (reduced particles, simpler animations)</li>
+        <li>Device class via <code>hardwareConcurrency</code> + <code>deviceMemory</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- What carries from v0.1 -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">♻️</div>
+    <div class="expand-title">
+      <h3>What Carries from v0.1 / What's Dropped</h3>
+      <p>Particle system and design language stay. Quiz and Stroop test go.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <div class="sr-grid">
+        <div class="strengths">
+          <h4>Keep</h4>
+          <ul>
+            <li>Particle system (Dot class + render loop)</li>
+            <li>Easing + noise functions</li>
+            <li>Number convergence algorithm</li>
+            <li>Era mapping concept (2004-2024)</li>
+            <li>Dark theme + teal/amber colors</li>
+            <li>Privacy-first, client-side only</li>
+          </ul>
+        </div>
+        <div class="risks">
+          <h4>Drop</h4>
+          <ul>
+            <li>Rigid 5-question quiz</li>
+            <li>Stroop test as primary metric</li>
+            <li>Fake loading bar patience test</li>
+            <li>Single-file architecture</li>
+            <li>Synthetic constellation view</li>
+            <li>Abstract 0-100 scoring</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Accessibility & Ethics -->
+<div class="expandable">
+  <div class="expand-header" onclick="this.parentElement.classList.toggle('open')">
+    <div class="expand-icon">♿</div>
+    <div class="expand-title">
+      <h3>Accessibility & Ethics</h3>
+      <p>Reduced motion, keyboard nav, screen readers. Not a medical diagnostic.</p>
+    </div>
+    <div class="expand-meta">
+      <span class="expand-arrow">▾</span>
+    </div>
+  </div>
+  <div class="expand-body">
+    <div class="expand-content">
+      <h4>Accessibility</h4>
+      <ul>
+        <li><strong>Reduced motion:</strong> <code>prefers-reduced-motion</code> disables canvas particles, uses opacity transitions</li>
+        <li><strong>Keyboard nav:</strong> All interactive elements focusable + operable via keyboard</li>
+        <li><strong>Screen readers:</strong> Notifications use <code>role="alert"</code> with <code>aria-live="polite"</code></li>
+        <li><strong>Contrast:</strong> All text meets WCAG AA (4.5:1). Teal and amber both pass on #000.</li>
+      </ul>
+
+      <h4 style="margin-top: 16px;">Ethics</h4>
+      <div class="callout callout-red">
+        <strong>Not a medical diagnostic.</strong> This measures behavioral responses to simulated digital distractions. It is not a clinical assessment of attention disorders (ADHD, etc.) and should not be interpreted as one.<br><br>
+        Disclaimer in footer and reveal: "This is an awareness tool, not a clinical test. If you have concerns about attention or focus, please consult a healthcare professional."<br><br>
+        No clinical language in scoring or profiles — no "disorder," "deficit," or "diagnosis."
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr>
+
+<!-- Out of scope -->
+<h2>🚫 What v0.2 Does NOT Include</h2>
+<ul>
+  <li>Real backend / data aggregation (all synthetic baselines)</li>
+  <li>AI-powered onboarding (structured chat that feels conversational)</li>
+  <li>Real peer comparison data (synthetic cohorts only)</li>
+  <li>Analytics or telemetry</li>
+  <li>Backend email processing (localStorage only)</li>
+  <li>Multiple runs with score tracking over time</li>
+  <li>"Try it on your other device" re-engagement flow</li>
+</ul>
+
+<hr>
+
+<!-- Success Criteria -->
+<h2>🎯 Success Criteria</h2>
+<ul>
+  <li><strong>Completion rate:</strong> >60% of users who start reach the reveal</li>
+  <li><strong>Share rate:</strong> >15% of users who see the reveal share/challenge</li>
+  <li><strong>Time-on-site:</strong> ~3 minutes average</li>
+  <li><strong>Conversion:</strong> >5% click-through to Intension waitlist</li>
+  <li><strong>Virality coefficient:</strong> >0.3 (each user brings 0.3 new users)</li>
+</ul>
+
+<hr>
+
+<h2>🔗 Relationship to Primitive</h2>
+<p>This spec is the foundation document. On Primitive, Conor layers in refined metrics, scoring weights, and measurement validation. Both iterate collaboratively — Primitive stays in sync with the git repo. Agent-driven builds use this spec as context.</p>
+
+<hr>
+
+<p style="color: #555; font-size: 12px; margin-top: 32px; text-align: center;">
+  Sources: Conor's Experience Options spec · Meeting transcript (2026-04-03) · Gloria Mark research · v0.1 "One Dot" codebase · Eyes on AI reference
+</p>
+
+</body>
+</html>
