@@ -187,7 +187,7 @@
     numberLabel.style.cssText = 'position:fixed;top:55%;left:50%;transform:translate(-50%,0);text-align:center;opacity:0;transition:opacity 1s ease;z-index:101;';
     numberLabel.innerHTML = `
       <div style="font-size:18px;color:#666;text-transform:uppercase;letter-spacing:2px;">seconds</div>
-      <div style="font-size:14px;color:#555;margin-top:6px;">your estimated attention window</div>
+      <div style="font-size:14px;color:#555;margin-top:6px;">your focus window in this simulation</div>
     `;
     container.appendChild(numberLabel);
 
@@ -245,9 +245,9 @@
       <div class="reveal-number">
         <div class="big-number">${num}</div>
         <div class="unit">seconds</div>
-        <div class="explanation">your estimated attention window</div>
+        <div class="explanation">your focus window in this simulation</div>
         <div style="font-size:13px;color:#888;margin-top:8px;max-width:400px;text-align:center;line-height:1.5;">
-          That means you can focus on one thing for ${num} seconds before your brain naturally wants to switch.
+          In this simulation, you maintained focus for ${num} seconds before switching.
         </div>
       </div>
     `;
