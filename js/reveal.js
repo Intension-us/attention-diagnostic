@@ -230,7 +230,11 @@
     await showTimeline(wrapper, cohorts);
     await delay(2000);
 
-    // Beat 6: Challenge + CTA
+    // Beat 6: How we measured
+    await showMethodology(wrapper);
+    await delay(1500);
+
+    // Beat 7: Challenge + CTA
     await showChallenge(wrapper);
   }
 
@@ -241,13 +245,32 @@
     const section = createSection(wrapper);
     const num = State.score.attentionSeconds;
 
+    const calmReaction = Math.round(State.phases.calm.avgTapInterval) || 0;
+    const chaosReaction = Math.round(State.phases.chaos.avgTapInterval) || 0;
+    const slowdownPct = calmReaction > 0 ? Math.round(((chaosReaction - calmReaction) / calmReaction) * 100) : 0;
+
     section.innerHTML = `
       <div class="reveal-number">
         <div class="big-number">${num}</div>
         <div class="unit">seconds</div>
         <div class="explanation">your focus window in this simulation</div>
         <div style="font-size:13px;color:#888;margin-top:8px;max-width:400px;text-align:center;line-height:1.5;">
-          In this simulation, you maintained focus for ${num} seconds before switching.
+          You maintained focused attention for an average of ${num} seconds before distractions pulled you away.
+        </div>
+        <div style="margin-top:16px;padding:12px 16px;background:rgba(255,255,255,0.03);border-radius:10px;border:1px solid rgba(255,255,255,0.06);">
+          <div style="font-size:11px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;">Reaction Time</div>
+          <div style="display:flex;justify-content:center;gap:24px;">
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:#00d4aa;">${calmReaction}ms</div>
+              <div style="font-size:10px;color:#666;">Calm</div>
+            </div>
+            <div style="text-align:center;color:#555;">→</div>
+            <div style="text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:#ff5f57;">${chaosReaction}ms</div>
+              <div style="font-size:10px;color:#666;">Chaos</div>
+            </div>
+          </div>
+          ${slowdownPct > 0 ? `<div style="font-size:12px;color:#ff9f43;text-align:center;margin-top:6px;">${slowdownPct}% slower under distraction</div>` : ''}
         </div>
       </div>
     `;
@@ -260,16 +283,59 @@
   // ========================================
   async function showMeta(wrapper) {
     const section = createSection(wrapper);
-    // Game is always 60 seconds
-    const totalSec = 60;
-    const timeStr = '60 seconds';
+
+    const dismissed = State.game.notificationTaps || [];
+    const ignored = State.game.ignoredNotifications || [];
+    const dismissedCount = dismissed.length;
+    const dismissedTimeMs = dismissed.reduce((s, n) => s + (n.timeSinceAppearance || 0), 0);
+    const dismissedTimeSec = (dismissedTimeMs / 1000).toFixed(1);
+    const totalNotifs = dismissedCount + ignored.length;
+
+    const calmInterval = State.phases.calm.avgTapInterval || 1;
+    const chaosInterval = State.phases.chaos.avgTapInterval || calmInterval;
+    const passiveSlowdown = calmInterval > 0 ? Math.round(((chaosInterval - calmInterval) / calmInterval) * 100) : 0;
+
+    const silenceFirstTap = State.phases.silence.timeToFirstTap || 0;
+    const recoveryMs = Math.round(silenceFirstTap);
 
     section.innerHTML = `
       <div class="reveal-meta">
-        <p>This entire experience was <strong>${timeStr}</strong>.</p>
-        <p>In 2004, most people could focus on one task for that long.</p>
-        <p>How many numbers did you reach?<br>How distracted did you feel?</p>
-        <p><em>Isn't it weird how normal it felt?</em></p>
+        <p style="font-size:16px;font-weight:600;color:#ccc;margin-bottom:12px;">What distractions cost you</p>
+
+        ${dismissedCount > 0 ? `
+          <div style="padding:12px 16px;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.15);border-radius:10px;margin-bottom:10px;">
+            <span style="color:#a855f7;font-weight:700;">${dismissedCount}</span>
+            <span style="color:#999;"> notification${dismissedCount !== 1 ? 's' : ''} dismissed — </span>
+            <span style="color:#a855f7;font-weight:700;">${dismissedTimeSec}s</span>
+            <span style="color:#999;"> spent clearing them</span>
+          </div>
+        ` : ''}
+
+        ${ignored.length > 0 ? `
+          <div style="padding:12px 16px;background:rgba(255,95,87,0.06);border:1px solid rgba(255,95,87,0.15);border-radius:10px;margin-bottom:10px;">
+            <span style="color:#ff5f57;font-weight:700;">${ignored.length}</span>
+            <span style="color:#999;"> notification${ignored.length !== 1 ? 's' : ''} ignored — still slowed you </span>
+            <span style="color:#ff5f57;font-weight:700;">${passiveSlowdown}%</span>
+          </div>
+        ` : ''}
+
+        ${totalNotifs === 0 ? `
+          <div style="padding:12px 16px;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.15);border-radius:10px;margin-bottom:10px;">
+            <span style="color:#00d4aa;">No notifications appeared yet — your baseline is clean.</span>
+          </div>
+        ` : ''}
+
+        ${recoveryMs > 0 ? `
+          <div style="padding:12px 16px;background:rgba(255,159,67,0.06);border:1px solid rgba(255,159,67,0.15);border-radius:10px;margin-bottom:10px;">
+            <span style="color:#999;">After distractions stopped, it took </span>
+            <span style="color:#ff9f43;font-weight:700;">${(recoveryMs / 1000).toFixed(1)}s</span>
+            <span style="color:#999;"> to refocus</span>
+          </div>
+        ` : ''}
+
+        <p style="color:#666;font-size:13px;font-style:italic;margin-top:8px;">
+          Distractions cost you whether you engage or not.
+        </p>
       </div>
     `;
     await delay(300);
@@ -524,6 +590,31 @@
       e: State.score.eraYear
     });
     return window.location.origin + window.location.pathname + '?' + params.toString();
+  }
+
+  // ========================================
+  // BEAT 6: Methodology
+  // ========================================
+  async function showMethodology(wrapper) {
+    const section = createSection(wrapper);
+    section.innerHTML = `
+      <div style="max-width:400px;margin:0 auto;">
+        <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;">How we measured this</div>
+        <div style="font-size:13px;color:#777;line-height:1.7;">
+          We tracked your tap speed, accuracy, and streak consistency across four phases:
+          <span style="color:#00d4aa;">calm</span> (baseline),
+          <span style="color:#ff9f43;">creep</span> (light distractions),
+          <span style="color:#ff5f57;">chaos</span> (full barrage), and
+          <span style="color:#888;">silence</span> (recovery).
+          Your score reflects how much distractions degraded your baseline performance — not how fast you tap.
+        </div>
+        <div style="font-size:12px;color:#555;margin-top:10px;font-style:italic;">
+          The task never got harder. Only the distractions changed.
+        </div>
+      </div>
+    `;
+    await delay(300);
+    section.classList.add('visible');
   }
 
   // ========================================
