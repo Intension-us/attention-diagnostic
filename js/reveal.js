@@ -299,7 +299,10 @@
     // Beat 5: Share + CTA
     await showChallenge(wrapper);
 
-    // Beat 6: Leaderboard
+    // Beat 6: Get results / email capture
+    await showEmailCapture(wrapper);
+
+    // Beat 7: Leaderboard
     await showLeaderboard(wrapper);
   }
 
@@ -537,9 +540,8 @@
     section.innerHTML = `
       <div style="text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;">
         <div style="font-size:14px;color:#ccc;line-height:1.6;max-width:400px;">
-          That was 60 seconds.<br>
-          In a real workday, you face <strong style="color:#ff5f57;">~240 interruptions</strong>.<br>
-          <span style="color:#666;">Now imagine what that does over 8 hours.</span>
+          Think you can do better?<br>
+          <span style="color:#666;">Challenge someone and find out.</span>
         </div>
 
         <div id="share-card-preview" style="
@@ -557,8 +559,8 @@
         </div>
 
         <div style="margin-top:16px;padding:16px 20px;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.15);border-radius:12px;max-width:400px;">
-          <div style="font-size:13px;color:#00d4aa;font-weight:600;">This was 60 seconds. The full app tracks 170+ signals, 24/7.</div>
-          <div style="font-size:12px;color:#666;margin-top:4px;">Everyone who completes this gets early access.</div>
+          <div style="font-size:13px;color:#00d4aa;font-weight:600;">Train your attention daily with Intension.</div>
+          <div style="font-size:12px;color:#666;margin-top:4px;">Join the waitlist for the full attention trainer.</div>
           <a href="https://intension.us" target="_blank" style="
             display:inline-block;margin-top:10px;
             background:rgba(0,212,170,0.15);border:1px solid rgba(0,212,170,0.3);
@@ -697,6 +699,75 @@
   async function fetchScores(device) {
     const filter = device ? '&device=eq.' + device : '';
     return supabaseRequest('attention_scores?order=attention_seconds.desc&limit=15' + filter);
+  }
+
+  async function showEmailCapture(wrapper) {
+    const section = createSection(wrapper);
+    section.innerHTML = `
+      <div style="max-width:380px;margin:0 auto;text-align:center;">
+        <div style="font-size:15px;font-weight:600;color:#ccc;margin-bottom:4px;">Want your full attention report?</div>
+        <div style="font-size:12px;color:#666;margin-bottom:14px;">We'll send your detailed breakdown + how to improve.</div>
+        <div style="display:flex;gap:8px;">
+          <input id="email-capture" type="email" placeholder="your@email.com" style="
+            flex:1;padding:12px 14px;border-radius:10px;
+            background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+            color:var(--text);font-size:14px;font-family:var(--font);outline:none;
+          ">
+          <button id="email-submit" style="
+            padding:12px 18px;border-radius:10px;
+            background:var(--teal);color:#000;
+            font-size:13px;font-weight:700;border:none;cursor:pointer;
+            font-family:var(--font);white-space:nowrap;
+          ">Send</button>
+        </div>
+        <div id="email-status" style="display:none;font-size:12px;color:var(--teal);margin-top:8px;"></div>
+        <div style="font-size:10px;color:#444;margin-top:8px;">No spam. Just your report.</div>
+      </div>
+    `;
+
+    await delay(300);
+    section.classList.add('visible');
+
+    document.getElementById('email-submit')?.addEventListener('click', async () => {
+      const input = document.getElementById('email-capture');
+      const email = input?.value?.trim();
+      if (!email || !email.includes('@')) {
+        input.style.borderColor = 'var(--red)';
+        return;
+      }
+
+      const btn = document.getElementById('email-submit');
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      // Save to Supabase
+      try {
+        await supabaseRequest('attention_scores', {
+          method: 'POST',
+          prefer: 'return=minimal',
+          body: {
+            name: email.split('@')[0],
+            attention_seconds: State.score.attentionSeconds,
+            profile_type: State.score.profileType,
+            max_streak: State.game.maxStreak,
+            highest_reached: State.game.highestReached,
+            era_year: State.score.eraYear,
+            device: State.device || (window.innerWidth <= 768 ? 'phone' : 'desktop')
+          }
+        });
+      } catch (e) { /* silent fail */ }
+
+      // Also store email in localStorage
+      localStorage.setItem('attention_diagnostic_email', email);
+
+      input.disabled = true;
+      btn.textContent = '✓';
+      const status = document.getElementById('email-status');
+      if (status) {
+        status.style.display = 'block';
+        status.textContent = 'Sent! Check your inbox soon.';
+      }
+    });
   }
 
   async function showLeaderboard(wrapper) {

@@ -72,8 +72,8 @@
     // --- Flow ---
 
     // Step 1: Greeting
-    await botMsg("Hey! 👋", 600);
-    await botMsg("Quick question before we start.", 700);
+    await botMsg("Hey! 👋 Welcome to the Attention Trainer.", 600);
+    await botMsg("Quick questions, then we test your focus.", 700);
 
     // Step 2: Demographics — persona
     await botMsg("What do you do?", 500);
@@ -108,7 +108,7 @@
     await delay(300);
 
     // Step 4: Explain the game
-    await botMsg("Here's what's about to happen.", 600);
+    await botMsg("Here's how it works.", 600);
     await botMsg("Numbers will appear on screen. <strong>Tap them in order</strong> — 1, 2, 3, and so on. Simple.", 1000);
     await botMsg("It lasts <strong>60 seconds</strong>. But it won't stay simple.", 800);
 
@@ -131,7 +131,7 @@
       <div style="color:#999;font-size:12px;margin-top:6px;">Or ignore them. But they still affect you.</div>
     `, 1000);
 
-    await botMsg("Either way, we're measuring what happens. Ready?", 600);
+    await botMsg("Your score shows how well you handle distractions. Ready?", 600);
 
     // Step 7: START
     await delay(200);
