@@ -1,0 +1,48 @@
+{
+  "byRole": {
+    "student": { "median": 24, "label": "Students", "count": 1247 },
+    "knowledge_worker": { "median": 35, "label": "Knowledge Workers", "count": 2891 },
+    "creative": { "median": 41, "label": "Creatives", "count": 1563 },
+    "other": { "median": 32, "label": "General", "count": 3204 }
+  },
+  "byAge": {
+    "18-24": { "median": 22, "label": "18-24" },
+    "25-34": { "median": 31, "label": "25-34" },
+    "35-44": { "median": 38, "label": "35-44" },
+    "45+": { "median": 45, "label": "45+" }
+  },
+  "eras": [
+    { "year": 2004, "seconds": 150, "label": "The Before Times", "threshold": 60 },
+    { "year": 2008, "seconds": 75, "label": "The Facebook Era", "threshold": 50 },
+    { "year": 2012, "seconds": 45, "label": "The Smartphone Shift", "threshold": 40 },
+    { "year": 2020, "seconds": 47, "label": "The Scroll Age", "threshold": 30 },
+    { "year": 2024, "seconds": 35, "label": "The Age of Agents", "threshold": 0 }
+  ],
+  "profileTypes": {
+    "social_puller": {
+      "label": "The Social Puller",
+      "description": "Messages and DMs get you every time",
+      "triggerCategories": ["social"]
+    },
+    "curiosity_rabbit": {
+      "label": "The Curiosity Rabbit",
+      "description": "You click every interesting link and notification",
+      "triggerCategories": ["content"]
+    },
+    "notification_checker": {
+      "label": "The Notification Checker",
+      "description": "Badges and alerts own your attention",
+      "triggerCategories": ["work", "promo"]
+    },
+    "focus_fortress": {
+      "label": "The Focus Fortress",
+      "description": "Almost nothing gets through your filter",
+      "triggerCategories": []
+    },
+    "slow_drifter": {
+      "label": "The Slow Drifter",
+      "description": "You lose focus gradually — not from notifications, but from within",
+      "triggerCategories": []
+    }
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "student": {
+    "label": "Student",
+    "tasks": {
+      "phone": {
+        "clean": {
+          "instruction": "Find your assignment due date in the student portal",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Prof. Chen", "subject": "Final Project — Due Friday", "snippet": "Please submit by 11:59 PM on Friday. No extensions will be granted..." },
+          "decoys": [
+            { "from": "Campus Events", "subject": "Spring Concert This Weekend", "snippet": "Don't miss the annual spring concert at Royce Hall..." },
+            { "from": "Library Services", "subject": "Book Hold Ready for Pickup", "snippet": "Your hold on 'The Power of Habit' is available at the front desk..." },
+            { "from": "Registrar", "subject": "Fall Registration Opens April 15", "snippet": "Priority registration for returning students begins next Monday..." },
+            { "from": "Study Group — Econ 201", "subject": "Meeting tomorrow?", "snippet": "Hey, are we still on for the library at 7? Let me know..." },
+            { "from": "Housing Office", "subject": "Room Selection Opens Soon", "snippet": "Your housing lottery number has been assigned for the 2025-26..." }
+          ]
+        },
+        "light": {
+          "instruction": "Reply to your professor's office hours question",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Prof. Martinez", "subject": "Re: Office Hours Question — PSYCH 110", "snippet": "Yes, I have availability Thursday 2-4 PM. Come by and we can discuss your paper outline..." },
+          "decoys": [
+            { "from": "Campus Dining", "subject": "New Menu This Week", "snippet": "Check out this week's specials at the main dining hall..." },
+            { "from": "Career Center", "subject": "Internship Fair Tomorrow", "snippet": "Over 80 companies will be represented at tomorrow's career fair..." },
+            { "from": "Athletics", "subject": "Intramural Soccer Sign-Ups", "snippet": "Register your team for intramural soccer before spots fill up..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the exam room assignment for your midterm next week",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Registrar Office", "subject": "CHEM 301 Midterm — Room Assignment: Hall B, Seat 14", "snippet": "Your assigned exam location is Pauley Hall B. Please arrive 15 minutes early with your student ID..." },
+          "decoys": [
+            { "from": "Prof. Williams", "subject": "Optional Review Session Friday", "snippet": "I'll be holding an optional review session this Friday at 5 PM in the usual classroom..." },
+            { "from": "Financial Aid", "subject": "FAFSA Verification Required", "snippet": "Your FAFSA requires additional documentation. Please submit by April 30..." },
+            { "from": "Campus Health", "subject": "Flu Shot Clinic — This Week Only", "snippet": "Walk-in flu shots available Tuesday and Wednesday 9 AM - 4 PM..." },
+            { "from": "Roommate — Jake", "subject": "apartment stuff", "snippet": "hey dude did you pay the electric bill? it's due tomorrow i think..." },
+            { "from": "Amazon", "subject": "Your order has shipped", "snippet": "Your textbook order is on its way. Estimated delivery: Thursday..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Check when your next tutoring session is scheduled",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "STEM Tutoring Center", "subject": "Tutoring Appointment Confirmed — Thu 4:00 PM", "snippet": "This confirms your session with tutor Alex R. for Calculus II on Thursday at 4:00 PM in Math Building 205..." },
+          "decoys": [
+            { "from": "Prof. Chen", "subject": "Grades Posted — Final Project", "snippet": "Final project grades have been posted to the portal. See comments for feedback..." },
+            { "from": "Campus Store", "subject": "End of Semester Sale — 30% Off", "snippet": "Stock up before finals with our end of semester sale on supplies and gear..." },
+            { "from": "Study Group — Econ 201", "subject": "New time for Saturday?", "snippet": "Can we move the study session to 2 PM instead? The library closes early..." }
+          ]
+        }
+      },
+      "mac": {
+        "clean": {
+          "instruction": "Find your assignment due date in the student portal",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Prof. Chen", "subject": "Final Project — Due Friday", "snippet": "Please submit by 11:59 PM on Friday. No extensions will be granted..." },
+          "decoys": [
+            { "from": "Campus Events", "subject": "Spring Concert This Weekend", "snippet": "Don't miss the annual spring concert at Royce Hall..." },
+            { "from": "Library Services", "subject": "Book Hold Ready for Pickup", "snippet": "Your hold on 'The Power of Habit' is available at the front desk..." },
+            { "from": "Registrar", "subject": "Fall Registration Opens April 15", "snippet": "Priority registration for returning students begins next Monday..." },
+            { "from": "Study Group — Econ 201", "subject": "Meeting tomorrow?", "snippet": "Hey, are we still on for the library at 7? Let me know..." },
+            { "from": "Housing Office", "subject": "Room Selection Opens Soon", "snippet": "Your housing lottery number has been assigned for the 2025-26..." }
+          ]
+        },
+        "light": {
+          "instruction": "Reply to your professor's office hours question",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Prof. Martinez", "subject": "Re: Office Hours Question — PSYCH 110", "snippet": "Yes, I have availability Thursday 2-4 PM. Come by and we can discuss your paper outline..." },
+          "decoys": [
+            { "from": "Campus Dining", "subject": "New Menu This Week", "snippet": "Check out this week's specials at the main dining hall..." },
+            { "from": "Career Center", "subject": "Internship Fair Tomorrow", "snippet": "Over 80 companies will be represented at tomorrow's career fair..." },
+            { "from": "Athletics", "subject": "Intramural Soccer Sign-Ups", "snippet": "Register your team for intramural soccer before spots fill up..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the exam room assignment for your midterm next week",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "Registrar Office", "subject": "CHEM 301 Midterm — Room Assignment: Hall B, Seat 14", "snippet": "Your assigned exam location is Pauley Hall B. Please arrive 15 minutes early with your student ID..." },
+          "decoys": [
+            { "from": "Prof. Williams", "subject": "Optional Review Session Friday", "snippet": "I'll be holding an optional review session this Friday at 5 PM in the usual classroom..." },
+            { "from": "Financial Aid", "subject": "FAFSA Verification Required", "snippet": "Your FAFSA requires additional documentation. Please submit by April 30..." },
+            { "from": "Campus Health", "subject": "Flu Shot Clinic — This Week Only", "snippet": "Walk-in flu shots available Tuesday and Wednesday 9 AM - 4 PM..." },
+            { "from": "Roommate — Jake", "subject": "apartment stuff", "snippet": "hey dude did you pay the electric bill? it's due tomorrow i think..." },
+            { "from": "Amazon", "subject": "Your order has shipped", "snippet": "Your textbook order is on its way. Estimated delivery: Thursday..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Check when your next tutoring session is scheduled",
+          "app": "student_portal",
+          "target": { "type": "email", "from": "STEM Tutoring Center", "subject": "Tutoring Appointment Confirmed — Thu 4:00 PM", "snippet": "This confirms your session with tutor Alex R. for Calculus II on Thursday at 4:00 PM in Math Building 205..." },
+          "decoys": [
+            { "from": "Prof. Chen", "subject": "Grades Posted — Final Project", "snippet": "Final project grades have been posted to the portal. See comments for feedback..." },
+            { "from": "Campus Store", "subject": "End of Semester Sale — 30% Off", "snippet": "Stock up before finals with our end of semester sale on supplies and gear..." },
+            { "from": "Study Group — Econ 201", "subject": "New time for Saturday?", "snippet": "Can we move the study session to 2 PM instead? The library closes early..." }
+          ]
+        }
+      }
+    }
+  },
+  "knowledge_worker": {
+    "label": "Knowledge Worker",
+    "tasks": {
+      "phone": {
+        "clean": {
+          "instruction": "Find the project deadline Sarah Kim sent you this morning",
+          "app": "email",
+          "target": { "type": "email", "from": "Sarah Kim", "subject": "Q2 Launch — Final Deadline Confirmed: April 18", "snippet": "Hi, just wanted to confirm the hard deadline for Q2 launch is April 18. Engineering needs deliverables by EOD Friday..." },
+          "decoys": [
+            { "from": "Mike (PM)", "subject": "Daily standup recap — 4/3", "snippet": "Quick recap: authentication blocking, design review pushed to Thursday, no blockers on data..." },
+            { "from": "HR", "subject": "Benefits Open Enrollment Closes Friday", "snippet": "This is a reminder that open enrollment for health benefits closes this Friday at 5 PM..." },
+            { "from": "LinkedIn", "subject": "You appeared in 14 searches this week", "snippet": "Your profile is gaining traction. See who's looking at your profile..." },
+            { "from": "Jira", "subject": "PROJ-447 assigned to you", "snippet": "Mike assigned you to ticket PROJ-447: Update onboarding copy for new user flow..." },
+            { "from": "Notion", "subject": "Weekly digest — your team's pages", "snippet": "3 pages were updated this week that you're following. Click to see what changed..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find Mike's standup update from this morning",
+          "app": "email",
+          "target": { "type": "email", "from": "Mike (PM)", "subject": "Standup Notes — 4/3 — Blocker on Auth", "snippet": "Authentication flow is blocked pending security review. I've escalated to David. ETA is Wednesday EOD. We should reshuffle sprint priorities..." },
+          "decoys": [
+            { "from": "Sarah Kim", "subject": "Re: Q2 prep — calendar holds", "snippet": "I've blocked off next week for launch prep. Let's sync Monday at 10..." },
+            { "from": "Slack (digest)", "subject": "You have 7 unread messages in #product", "snippet": "Catch up on what you missed in #product-eng and #design-review channels..." },
+            { "from": "HR", "subject": "Company All-Hands — April 10", "snippet": "Save the date: Company All-Hands is Thursday April 10 at 2 PM. Agenda attached..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the Jira ticket number Sarah mentioned for the API issue",
+          "app": "email",
+          "target": { "type": "email", "from": "Sarah Kim", "subject": "Urgent: PROJ-512 — API rate limit issue in staging", "snippet": "Hey — PROJ-512 is now P1. The rate limit issue is hitting staging every 2 hours. Need your input before the 3 PM call..." },
+          "decoys": [
+            { "from": "Mike (PM)", "subject": "Re: Sprint planning — can you join?", "snippet": "I know you're heads down but this sprint planning call really needs your input on scope..." },
+            { "from": "Jira", "subject": "5 tickets updated in PROJ sprint", "snippet": "PROJ-447, PROJ-498, PROJ-499, PROJ-501, PROJ-503 were updated by team members..." },
+            { "from": "LinkedIn", "subject": "Someone you know just posted", "snippet": "David Park shared an article: 'How we scaled our API to 10M requests per day'..." },
+            { "from": "Calendly", "subject": "New meeting request from recruiter", "snippet": "Alexandra S. from TechCorp wants to schedule a 30-minute exploratory chat with you..." },
+            { "from": "Slack (digest)", "subject": "You were mentioned in #eng-alerts", "snippet": "You were @mentioned 3 times since your last login. Check in now..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Find the meeting recap from yesterday's product review",
+          "app": "email",
+          "target": { "type": "email", "from": "Mike (PM)", "subject": "Product Review Recap — April 2 — Action Items", "snippet": "Thanks everyone. Action items: (1) Ian updates wireframes by Thursday, (2) Sarah confirms timeline with eng, (3) Next review is April 9 at 2 PM..." },
+          "decoys": [
+            { "from": "Sarah Kim", "subject": "Quick question on the deck", "snippet": "Hey, one slide is missing the Q1 metrics. Do you have that data handy?..." },
+            { "from": "Notion", "subject": "Document shared with you: Q2 Roadmap", "snippet": "Mike shared 'Q2 Product Roadmap v3' with you. Click to open..." },
+            { "from": "Slack (digest)", "subject": "Digest for #general — 2 updates", "snippet": "Team lunch is Friday at noon. Also, the office will close early on April 18..." }
+          ]
+        }
+      },
+      "mac": {
+        "clean": {
+          "instruction": "Find the project deadline Sarah Kim sent you this morning",
+          "app": "email",
+          "target": { "type": "email", "from": "Sarah Kim", "subject": "Q2 Launch — Final Deadline Confirmed: April 18", "snippet": "Hi, just wanted to confirm the hard deadline for Q2 launch is April 18. Engineering needs deliverables by EOD Friday..." },
+          "decoys": [
+            { "from": "Mike (PM)", "subject": "Daily standup recap — 4/3", "snippet": "Quick recap: authentication blocking, design review pushed to Thursday, no blockers on data..." },
+            { "from": "HR", "subject": "Benefits Open Enrollment Closes Friday", "snippet": "This is a reminder that open enrollment for health benefits closes this Friday at 5 PM..." },
+            { "from": "LinkedIn", "subject": "You appeared in 14 searches this week", "snippet": "Your profile is gaining traction. See who's looking at your profile..." },
+            { "from": "Jira", "subject": "PROJ-447 assigned to you", "snippet": "Mike assigned you to ticket PROJ-447: Update onboarding copy for new user flow..." },
+            { "from": "Notion", "subject": "Weekly digest — your team's pages", "snippet": "3 pages were updated this week that you're following. Click to see what changed..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find Mike's standup update from this morning",
+          "app": "email",
+          "target": { "type": "email", "from": "Mike (PM)", "subject": "Standup Notes — 4/3 — Blocker on Auth", "snippet": "Authentication flow is blocked pending security review. I've escalated to David. ETA is Wednesday EOD. We should reshuffle sprint priorities..." },
+          "decoys": [
+            { "from": "Sarah Kim", "subject": "Re: Q2 prep — calendar holds", "snippet": "I've blocked off next week for launch prep. Let's sync Monday at 10..." },
+            { "from": "Slack (digest)", "subject": "You have 7 unread messages in #product", "snippet": "Catch up on what you missed in #product-eng and #design-review channels..." },
+            { "from": "HR", "subject": "Company All-Hands — April 10", "snippet": "Save the date: Company All-Hands is Thursday April 10 at 2 PM. Agenda attached..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the Jira ticket number Sarah mentioned for the API issue",
+          "app": "email",
+          "target": { "type": "email", "from": "Sarah Kim", "subject": "Urgent: PROJ-512 — API rate limit issue in staging", "snippet": "Hey — PROJ-512 is now P1. The rate limit issue is hitting staging every 2 hours. Need your input before the 3 PM call..." },
+          "decoys": [
+            { "from": "Mike (PM)", "subject": "Re: Sprint planning — can you join?", "snippet": "I know you're heads down but this sprint planning call really needs your input on scope..." },
+            { "from": "Jira", "subject": "5 tickets updated in PROJ sprint", "snippet": "PROJ-447, PROJ-498, PROJ-499, PROJ-501, PROJ-503 were updated by team members..." },
+            { "from": "LinkedIn", "subject": "Someone you know just posted", "snippet": "David Park shared an article: 'How we scaled our API to 10M requests per day'..." },
+            { "from": "Calendly", "subject": "New meeting request from recruiter", "snippet": "Alexandra S. from TechCorp wants to schedule a 30-minute exploratory chat with you..." },
+            { "from": "Slack (digest)", "subject": "You were mentioned in #eng-alerts", "snippet": "You were @mentioned 3 times since your last login. Check in now..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Find the meeting recap from yesterday's product review",
+          "app": "email",
+          "target": { "type": "email", "from": "Mike (PM)", "subject": "Product Review Recap — April 2 — Action Items", "snippet": "Thanks everyone. Action items: (1) Ian updates wireframes by Thursday, (2) Sarah confirms timeline with eng, (3) Next review is April 9 at 2 PM..." },
+          "decoys": [
+            { "from": "Sarah Kim", "subject": "Quick question on the deck", "snippet": "Hey, one slide is missing the Q1 metrics. Do you have that data handy?..." },
+            { "from": "Notion", "subject": "Document shared with you: Q2 Roadmap", "snippet": "Mike shared 'Q2 Product Roadmap v3' with you. Click to open..." },
+            { "from": "Slack (digest)", "subject": "Digest for #general — 2 updates", "snippet": "Team lunch is Friday at noon. Also, the office will close early on April 18..." }
+          ]
+        }
+      }
+    }
+  },
+  "creative": {
+    "label": "Creative",
+    "tasks": {
+      "phone": {
+        "clean": {
+          "instruction": "Find the client feedback on the Aura Brand moodboard",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Brand — Client Loved Slide 3, Needs Revision on Typography", "snippet": "The client approved the color palette and layout direction. They want to revisit the headline typeface — they feel it's too modern for their audience. Can you pull 2-3 alternatives by Thursday?..." },
+          "decoys": [
+            { "from": "Figma", "subject": "Jess commented on 'Aura Brand v4'", "snippet": "Jess left a comment on frame 'Hero Section': 'Love this direction but let's try the gradient lighter'..." },
+            { "from": "Dribbble", "subject": "Your shot got 47 likes", "snippet": "Your recent upload 'Minimal UI Kit v2' is trending in the UI/UX category..." },
+            { "from": "Behance", "subject": "New project appreciation from Berlin", "snippet": "Your project 'Aura — Brand Identity' received 12 appreciations this week..." },
+            { "from": "Creative Market", "subject": "New font drop: Satoshi Variable", "snippet": "Satoshi Variable is now available — geometric sans with 8 weights and full italics. 40% off today only..." },
+            { "from": "Fonts In Use", "subject": "Weekly typography digest", "snippet": "This week: how Figma uses custom type, a deep dive on Canela, and new variable font releases..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find the Figma comment from Jess about the hero section",
+          "app": "figma",
+          "target": { "type": "email", "from": "Figma", "subject": "Jess commented on 'Aura Brand v4' — Hero Section", "snippet": "Jess: 'The gradient on the hero feels too dark on mobile. Can we test a lighter version at 60% opacity? Also the CTA button needs more contrast...'..." },
+          "decoys": [
+            { "from": "Figma", "subject": "Marcus commented on 'Q2 Deck'", "snippet": "Marcus left a comment: 'Slide 7 needs to match the new brand colors we just finalized...'..." },
+            { "from": "Behance", "subject": "Studio Somewhere followed you", "snippet": "Studio Somewhere from Amsterdam started following your Behance profile..." },
+            { "from": "Notion", "subject": "Brand Guidelines doc updated", "snippet": "Jess updated the Aura Brand Guidelines. 3 sections were changed since your last view..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the revised logo file Jess sent for client delivery",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Logo FINAL — Delivery Package Attached", "snippet": "All clear from the client. I've attached the final delivery package: SVG, PNG, PDF, color variants, and the brand usage guide. Please send directly to Marcus at aura@..." },
+          "decoys": [
+            { "from": "Figma", "subject": "New comment on 'Aura — Final Review'", "snippet": "Client (via Jess): 'Can we see one more version with the logomark only, no wordmark?'..." },
+            { "from": "Adobe Fonts", "subject": "New release: Freight Display Pro", "snippet": "Freight Display Pro is now available in the Creative Cloud library. 5 optical sizes..." },
+            { "from": "Creative Market", "subject": "Last chance: brand kit bundle ends tonight", "snippet": "12 premium brand kits, mockups included. Only 4 hours left at 70% off..." },
+            { "from": "Dribbble", "subject": "Your work was featured", "snippet": "Your shot was featured in Dribbble's 'Branding Showcase' weekly roundup. Check your stats..." },
+            { "from": "Behance", "subject": "Project milestone: 500 views", "snippet": "Your project 'Aura Brand Identity System' just crossed 500 views. Keep it up!..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Check when the next client check-in call is scheduled",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Check-In — Rescheduled to Friday 11 AM", "snippet": "Marcus pushed our check-in. New time: Friday April 5 at 11 AM PST. I'll send the Zoom link tomorrow. Please have the revised type samples ready by Thursday night..." },
+          "decoys": [
+            { "from": "Google Calendar", "subject": "Reminder: Design Sync in 30 min", "snippet": "Design Sync with Jess, Marcus, and team starts at 2:00 PM today. Join Zoom..." },
+            { "from": "Calendly", "subject": "New booking: Portfolio Review", "snippet": "Someone booked a 45-minute Portfolio Review with you for next Tuesday at 1 PM..." },
+            { "from": "Spotify", "subject": "New playlist: Focus Flow 2024", "snippet": "A playlist curated for deep work sessions just dropped on Spotify. Check it out..." }
+          ]
+        }
+      },
+      "mac": {
+        "clean": {
+          "instruction": "Find the client feedback on the Aura Brand moodboard",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Brand — Client Loved Slide 3, Needs Revision on Typography", "snippet": "The client approved the color palette and layout direction. They want to revisit the headline typeface — they feel it's too modern for their audience. Can you pull 2-3 alternatives by Thursday?..." },
+          "decoys": [
+            { "from": "Figma", "subject": "Jess commented on 'Aura Brand v4'", "snippet": "Jess left a comment on frame 'Hero Section': 'Love this direction but let's try the gradient lighter'..." },
+            { "from": "Dribbble", "subject": "Your shot got 47 likes", "snippet": "Your recent upload 'Minimal UI Kit v2' is trending in the UI/UX category..." },
+            { "from": "Behance", "subject": "New project appreciation from Berlin", "snippet": "Your project 'Aura — Brand Identity' received 12 appreciations this week..." },
+            { "from": "Creative Market", "subject": "New font drop: Satoshi Variable", "snippet": "Satoshi Variable is now available — geometric sans with 8 weights and full italics. 40% off today only..." },
+            { "from": "Fonts In Use", "subject": "Weekly typography digest", "snippet": "This week: how Figma uses custom type, a deep dive on Canela, and new variable font releases..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find the Figma comment from Jess about the hero section",
+          "app": "figma",
+          "target": { "type": "email", "from": "Figma", "subject": "Jess commented on 'Aura Brand v4' — Hero Section", "snippet": "Jess: 'The gradient on the hero feels too dark on mobile. Can we test a lighter version at 60% opacity? Also the CTA button needs more contrast...'..." },
+          "decoys": [
+            { "from": "Figma", "subject": "Marcus commented on 'Q2 Deck'", "snippet": "Marcus left a comment: 'Slide 7 needs to match the new brand colors we just finalized...'..." },
+            { "from": "Behance", "subject": "Studio Somewhere followed you", "snippet": "Studio Somewhere from Amsterdam started following your Behance profile..." },
+            { "from": "Notion", "subject": "Brand Guidelines doc updated", "snippet": "Jess updated the Aura Brand Guidelines. 3 sections were changed since your last view..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find the revised logo file Jess sent for client delivery",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Logo FINAL — Delivery Package Attached", "snippet": "All clear from the client. I've attached the final delivery package: SVG, PNG, PDF, color variants, and the brand usage guide. Please send directly to Marcus at aura@..." },
+          "decoys": [
+            { "from": "Figma", "subject": "New comment on 'Aura — Final Review'", "snippet": "Client (via Jess): 'Can we see one more version with the logomark only, no wordmark?'..." },
+            { "from": "Adobe Fonts", "subject": "New release: Freight Display Pro", "snippet": "Freight Display Pro is now available in the Creative Cloud library. 5 optical sizes..." },
+            { "from": "Creative Market", "subject": "Last chance: brand kit bundle ends tonight", "snippet": "12 premium brand kits, mockups included. Only 4 hours left at 70% off..." },
+            { "from": "Dribbble", "subject": "Your work was featured", "snippet": "Your shot was featured in Dribbble's 'Branding Showcase' weekly roundup. Check your stats..." },
+            { "from": "Behance", "subject": "Project milestone: 500 views", "snippet": "Your project 'Aura Brand Identity System' just crossed 500 views. Keep it up!..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Check when the next client check-in call is scheduled",
+          "app": "email",
+          "target": { "type": "email", "from": "Jess (Art Director)", "subject": "Aura Check-In — Rescheduled to Friday 11 AM", "snippet": "Marcus pushed our check-in. New time: Friday April 5 at 11 AM PST. I'll send the Zoom link tomorrow. Please have the revised type samples ready by Thursday night..." },
+          "decoys": [
+            { "from": "Google Calendar", "subject": "Reminder: Design Sync in 30 min", "snippet": "Design Sync with Jess, Marcus, and team starts at 2:00 PM today. Join Zoom..." },
+            { "from": "Calendly", "subject": "New booking: Portfolio Review", "snippet": "Someone booked a 45-minute Portfolio Review with you for next Tuesday at 1 PM..." },
+            { "from": "Spotify", "subject": "New playlist: Focus Flow 2024", "snippet": "A playlist curated for deep work sessions just dropped on Spotify. Check it out..." }
+          ]
+        }
+      }
+    }
+  },
+  "other": {
+    "label": "Other",
+    "tasks": {
+      "phone": {
+        "clean": {
+          "instruction": "Find your CityHealth Clinic appointment confirmation",
+          "app": "email",
+          "target": { "type": "email", "from": "CityHealth Clinic", "subject": "Appointment Confirmed — Dr. Patel, Apr 9 at 10:30 AM", "snippet": "Your appointment with Dr. Priya Patel has been confirmed for Wednesday, April 9 at 10:30 AM. Please arrive 15 minutes early and bring your insurance card and a photo ID..." },
+          "decoys": [
+            { "from": "Amazon", "subject": "Your package was delivered", "snippet": "Your order #112-8847233-9921847 was delivered today at 2:14 PM. Left at front door..." },
+            { "from": "Chase Bank", "subject": "Your statement is ready", "snippet": "Your March statement is now available. Log in to view your balance and recent transactions..." },
+            { "from": "Con Edison", "subject": "Your bill is ready — $94.18 due April 12", "snippet": "Your March electricity bill is $94.18. AutoPay is scheduled for April 12..." },
+            { "from": "CVS Pharmacy", "subject": "Prescription ready for pickup", "snippet": "Your prescription is ready for pickup at your local CVS. Pick up any time during store hours..." },
+            { "from": "USPS Informed Delivery", "subject": "Expected deliveries for Thursday, April 3", "snippet": "You have 3 pieces of mail arriving today. View scanned images in the app..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find the Amazon shipping update for your package",
+          "app": "email",
+          "target": { "type": "email", "from": "Amazon", "subject": "Out for Delivery Today — Arriving by 8 PM", "snippet": "Your package containing 'Instant Pot Duo 7-in-1' is out for delivery and will arrive by 8 PM today. Track your delivery in real time..." },
+          "decoys": [
+            { "from": "Chase Bank", "subject": "A purchase was made with your card", "snippet": "A charge of $47.89 was made at Whole Foods Market on April 3 at 11:42 AM..." },
+            { "from": "Spotify", "subject": "Your Premium renewal is coming up", "snippet": "Your Spotify Premium subscription renews on April 15 for $9.99. Manage your plan..." },
+            { "from": "Nextdoor", "subject": "3 posts in your neighborhood today", "snippet": "Neighborhood watch update, lost cat on Maple Street, and a free sofa on the corner of 3rd..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find your Chase Bank statement balance from this month",
+          "app": "email",
+          "target": { "type": "email", "from": "Chase Bank", "subject": "Your March Statement — Balance: $3,241.07", "snippet": "Your March statement is ready. Ending balance: $3,241.07. Minimum payment due: $35.00 by April 25. Total purchases: $1,847.32..." },
+          "decoys": [
+            { "from": "Amazon", "subject": "Deal of the Day — Up to 50% off", "snippet": "Today's Lightning Deals include kitchen appliances, home office essentials, and outdoor gear. Deals end at midnight..." },
+            { "from": "Con Edison", "subject": "Reminder: Bill due in 5 days", "snippet": "Your bill of $94.18 is due in 5 days. AutoPay is active — no action required..." },
+            { "from": "Groupon", "subject": "Deals near you this week", "snippet": "Restaurants, spa days, and experiences near you are up to 60% off this week only..." },
+            { "from": "CVS ExtraCare", "subject": "You have $8.00 in rewards", "snippet": "Your ExtraCare rewards expire April 30. Use them in store or online at CVS.com..." },
+            { "from": "USAA", "subject": "Auto insurance renewal — April 20", "snippet": "Your auto insurance policy renews April 20. Review your coverage and confirm payment method..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Find the utility bill due date from Con Edison",
+          "app": "email",
+          "target": { "type": "email", "from": "Con Edison", "subject": "Your April Bill — $87.44 Due April 26", "snippet": "Your April electricity and gas bill is $87.44. Payment is due by April 26. AutoPay from your Chase checking account is scheduled for April 24..." },
+          "decoys": [
+            { "from": "CityHealth Clinic", "subject": "Reminder: Upcoming Appointment — Apr 9", "snippet": "Just a reminder about your appointment with Dr. Patel on April 9 at 10:30 AM..." },
+            { "from": "Amazon", "subject": "Rate your recent purchase", "snippet": "How was the Instant Pot you ordered? Leave a review and help other shoppers..." },
+            { "from": "Chase Bank", "subject": "Weekly account summary", "snippet": "This week you spent $423.18 across 11 transactions. Your top category was groceries..." }
+          ]
+        }
+      },
+      "mac": {
+        "clean": {
+          "instruction": "Find your CityHealth Clinic appointment confirmation",
+          "app": "email",
+          "target": { "type": "email", "from": "CityHealth Clinic", "subject": "Appointment Confirmed — Dr. Patel, Apr 9 at 10:30 AM", "snippet": "Your appointment with Dr. Priya Patel has been confirmed for Wednesday, April 9 at 10:30 AM. Please arrive 15 minutes early and bring your insurance card and a photo ID..." },
+          "decoys": [
+            { "from": "Amazon", "subject": "Your package was delivered", "snippet": "Your order #112-8847233-9921847 was delivered today at 2:14 PM. Left at front door..." },
+            { "from": "Chase Bank", "subject": "Your statement is ready", "snippet": "Your March statement is now available. Log in to view your balance and recent transactions..." },
+            { "from": "Con Edison", "subject": "Your bill is ready — $94.18 due April 12", "snippet": "Your March electricity bill is $94.18. AutoPay is scheduled for April 12..." },
+            { "from": "CVS Pharmacy", "subject": "Prescription ready for pickup", "snippet": "Your prescription is ready for pickup at your local CVS. Pick up any time during store hours..." },
+            { "from": "USPS Informed Delivery", "subject": "Expected deliveries for Thursday, April 3", "snippet": "You have 3 pieces of mail arriving today. View scanned images in the app..." }
+          ]
+        },
+        "light": {
+          "instruction": "Find the Amazon shipping update for your package",
+          "app": "email",
+          "target": { "type": "email", "from": "Amazon", "subject": "Out for Delivery Today — Arriving by 8 PM", "snippet": "Your package containing 'Instant Pot Duo 7-in-1' is out for delivery and will arrive by 8 PM today. Track your delivery in real time..." },
+          "decoys": [
+            { "from": "Chase Bank", "subject": "A purchase was made with your card", "snippet": "A charge of $47.89 was made at Whole Foods Market on April 3 at 11:42 AM..." },
+            { "from": "Spotify", "subject": "Your Premium renewal is coming up", "snippet": "Your Spotify Premium subscription renews on April 15 for $9.99. Manage your plan..." },
+            { "from": "Nextdoor", "subject": "3 posts in your neighborhood today", "snippet": "Neighborhood watch update, lost cat on Maple Street, and a free sofa on the corner of 3rd..." }
+          ]
+        },
+        "cascade": {
+          "instruction": "Find your Chase Bank statement balance from this month",
+          "app": "email",
+          "target": { "type": "email", "from": "Chase Bank", "subject": "Your March Statement — Balance: $3,241.07", "snippet": "Your March statement is ready. Ending balance: $3,241.07. Minimum payment due: $35.00 by April 25. Total purchases: $1,847.32..." },
+          "decoys": [
+            { "from": "Amazon", "subject": "Deal of the Day — Up to 50% off", "snippet": "Today's Lightning Deals include kitchen appliances, home office essentials, and outdoor gear. Deals end at midnight..." },
+            { "from": "Con Edison", "subject": "Reminder: Bill due in 5 days", "snippet": "Your bill of $94.18 is due in 5 days. AutoPay is active — no action required..." },
+            { "from": "Groupon", "subject": "Deals near you this week", "snippet": "Restaurants, spa days, and experiences near you are up to 60% off this week only..." },
+            { "from": "CVS ExtraCare", "subject": "You have $8.00 in rewards", "snippet": "Your ExtraCare rewards expire April 30. Use them in store or online at CVS.com..." },
+            { "from": "USAA", "subject": "Auto insurance renewal — April 20", "snippet": "Your auto insurance policy renews April 20. Review your coverage and confirm payment method..." }
+          ]
+        },
+        "recovery": {
+          "instruction": "Find the utility bill due date from Con Edison",
+          "app": "email",
+          "target": { "type": "email", "from": "Con Edison", "subject": "Your April Bill — $87.44 Due April 26", "snippet": "Your April electricity and gas bill is $87.44. Payment is due by April 26. AutoPay from your Chase checking account is scheduled for April 24..." },
+          "decoys": [
+            { "from": "CityHealth Clinic", "subject": "Reminder: Upcoming Appointment — Apr 9", "snippet": "Just a reminder about your appointment with Dr. Patel on April 9 at 10:30 AM..." },
+            { "from": "Amazon", "subject": "Rate your recent purchase", "snippet": "How was the Instant Pot you ordered? Leave a review and help other shoppers..." },
+            { "from": "Chase Bank", "subject": "Weekly account summary", "snippet": "This week you spent $423.18 across 11 transactions. Your top category was groceries..." }
+          ]
+        }
+      }
+    }
+  }
+}

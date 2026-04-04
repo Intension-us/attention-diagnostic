@@ -1,0 +1,154 @@
+{
+  "student": {
+    "phone": {
+      "light": [
+        { "type": "text", "from": "Mom", "preview": "Hey honey, can you call me later tonight?", "delay": "5-8s", "category": "social" },
+        { "type": "badge", "app": "Instagram", "count": 4, "delay": "12-15s", "category": "social" },
+        { "type": "typing", "app": "Messages", "from": "Roommate Jake", "delay": "18-22s", "category": "social" }
+      ],
+      "cascade": [
+        { "type": "call", "from": "Dad", "delay": "2-3s", "overlay": true, "category": "social" },
+        { "type": "text", "from": "Group Chat (7)", "preview": "omg did you see what happened at the game", "delay": "5-6s", "category": "social" },
+        { "type": "notification", "app": "TikTok", "preview": "3 new videos from people you follow", "delay": "8-9s", "category": "content" },
+        { "type": "text", "from": "Roommate Jake", "preview": "dude are you coming to the party tonight", "delay": "11-12s", "category": "social" },
+        { "type": "badge", "app": "Snapchat", "count": 6, "delay": "14-15s", "category": "social" },
+        { "type": "notification", "app": "DoorDash", "preview": "Your favorite — Chipotle — is open and delivering", "delay": "17-18s", "category": "promo" },
+        { "type": "text", "from": "Mom", "preview": "Hello?? Did you get my message", "delay": "20-21s", "category": "social" },
+        { "type": "notification", "app": "ESPN", "preview": "BREAKING: Game 7 final score just posted", "delay": "24-25s", "category": "content" },
+        { "type": "badge", "app": "Instagram", "count": 11, "delay": "28-29s", "category": "social" }
+      ]
+    },
+    "mac": {
+      "light": [
+        { "type": "notification", "app": "Messages", "from": "Mom", "preview": "Hey honey, can you call me later tonight?", "delay": "5-8s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Reddit — 14 new comments on your post", "delay": "13-16s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Roommate Jake", "preview": "Jake is typing...", "delay": "20-23s", "category": "social", "position": "top-right" }
+      ],
+      "cascade": [
+        { "type": "notification", "app": "FaceTime", "from": "Dad", "preview": "Incoming FaceTime call", "delay": "2-3s", "overlay": true, "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Group Chat (7)", "preview": "omg did you see what happened at the game", "delay": "5-6s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "YouTube — New video from your favorite creator", "delay": "8-9s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Roommate Jake", "preview": "dude are you coming to the party tonight", "delay": "11-12s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Discord", "preview": "#study-server — 5 new messages", "delay": "14-15s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "ESPN — BREAKING: Game 7 final score just posted", "delay": "17-18s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Mom", "preview": "Hello?? Did you get my message", "delay": "21-22s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Spotify", "preview": "New playlist for you: Study Beats 2024", "delay": "24-25s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Calendar", "preview": "Reminder: Intramural soccer signup closes today", "delay": "27-28s", "category": "promo", "position": "top-right" }
+      ]
+    }
+  },
+  "knowledge_worker": {
+    "phone": {
+      "light": [
+        { "type": "text", "from": "Partner", "preview": "What do you want for dinner tonight? I'm thinking Thai", "delay": "5-8s", "category": "social" },
+        { "type": "notification", "app": "Slack", "preview": "@you in #product-eng — can you look at this?", "delay": "13-16s", "category": "work" },
+        { "type": "badge", "app": "LinkedIn", "count": 3, "delay": "19-22s", "category": "promo" }
+      ],
+      "cascade": [
+        { "type": "text", "from": "Partner", "preview": "Hey, are you almost done? Kids asking about you", "delay": "2-3s", "category": "social" },
+        { "type": "notification", "app": "Slack", "preview": "@you in #eng-alerts — production anomaly detected", "delay": "5-6s", "category": "work" },
+        { "type": "call", "from": "Mike (PM)", "delay": "8-9s", "overlay": true, "category": "work" },
+        { "type": "text", "from": "Partner", "preview": "Dinner's ready when you are", "delay": "11-12s", "category": "social" },
+        { "type": "notification", "app": "LinkedIn", "preview": "You were mentioned in a comment on your post", "delay": "14-15s", "category": "promo" },
+        { "type": "notification", "app": "Calendar", "preview": "Sprint Planning starts in 15 minutes", "delay": "17-18s", "category": "work" },
+        { "type": "notification", "app": "Uber Eats", "preview": "Lunch deal at your usual spot — 20% off today", "delay": "20-21s", "category": "promo" },
+        { "type": "notification", "app": "NYT", "preview": "Breaking: Major tech layoffs announced", "delay": "24-25s", "category": "content" },
+        { "type": "notification", "app": "Slack", "preview": "Sarah Kim sent you a direct message", "delay": "27-28s", "category": "work" }
+      ]
+    },
+    "mac": {
+      "light": [
+        { "type": "notification", "app": "Messages", "from": "Partner", "preview": "What do you want for dinner? I'm thinking Thai", "delay": "5-8s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Slack", "preview": "@you in #product-eng — can you look at this?", "delay": "13-16s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Calendar", "preview": "Upcoming: 1:1 with Mike in 30 minutes", "delay": "20-23s", "category": "work", "position": "top-right" }
+      ],
+      "cascade": [
+        { "type": "notification", "app": "Messages", "from": "Partner", "preview": "Hey, are you almost done? Kids asking about you", "delay": "2-3s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Slack", "preview": "@you in #eng-alerts — production anomaly detected", "delay": "5-6s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "FaceTime", "from": "Mike (PM)", "preview": "Incoming FaceTime call", "delay": "8-9s", "overlay": true, "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Partner", "preview": "Dinner's ready when you are", "delay": "12-13s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "LinkedIn — You were mentioned in a comment", "delay": "15-16s", "category": "promo", "position": "top-right" },
+        { "type": "notification", "app": "Calendar", "preview": "Sprint Planning starts in 15 minutes — Join Zoom", "delay": "18-19s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Slack", "preview": "Sarah Kim: 'Can you jump on a quick call?'", "delay": "21-22s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "NYT — Breaking: Major tech layoffs announced", "delay": "24-25s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Jira", "preview": "PROJ-512 updated: Priority changed to P1", "delay": "27-28s", "category": "work", "position": "top-right" }
+      ]
+    }
+  },
+  "creative": {
+    "phone": {
+      "light": [
+        { "type": "badge", "app": "Instagram", "count": 7, "delay": "5-8s", "category": "social" },
+        { "type": "notification", "app": "Pinterest", "preview": "12 new ideas based on your Aura board", "delay": "13-16s", "category": "content" },
+        { "type": "text", "from": "Jess", "preview": "hey quick q about the font choice", "delay": "20-23s", "category": "work" }
+      ],
+      "cascade": [
+        { "type": "call", "from": "Client — Marcus", "delay": "2-3s", "overlay": true, "category": "work" },
+        { "type": "badge", "app": "Instagram", "count": 14, "delay": "5-6s", "category": "social" },
+        { "type": "notification", "app": "Behance", "preview": "Your project crossed 1,000 views", "delay": "8-9s", "category": "social" },
+        { "type": "text", "from": "Jess", "preview": "the client is asking for one more revision", "delay": "11-12s", "category": "work" },
+        { "type": "notification", "app": "Spotify", "preview": "New release: Tame Impala dropped a new single", "delay": "14-15s", "category": "content" },
+        { "type": "notification", "app": "Dribbble", "preview": "You're trending in the Brand Identity category", "delay": "17-18s", "category": "social" },
+        { "type": "notification", "app": "Pinterest", "preview": "Someone saved your pin 43 times this week", "delay": "20-21s", "category": "social" },
+        { "type": "text", "from": "Friend — Maya", "preview": "wanna get coffee and sketch later??", "delay": "24-25s", "category": "social" },
+        { "type": "notification", "app": "Figma", "preview": "Jess left 3 new comments on your file", "delay": "27-28s", "category": "work" }
+      ]
+    },
+    "mac": {
+      "light": [
+        { "type": "notification", "app": "Chrome", "preview": "Instagram — 7 new likes on your post", "delay": "5-8s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Figma", "preview": "Jess is viewing your file right now", "delay": "13-16s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Jess", "preview": "hey quick q about the font choice", "delay": "20-23s", "category": "work", "position": "top-right" }
+      ],
+      "cascade": [
+        { "type": "notification", "app": "FaceTime", "from": "Client — Marcus", "preview": "Incoming FaceTime call", "delay": "2-3s", "overlay": true, "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Instagram — 14 new notifications", "delay": "5-6s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Figma", "preview": "Jess left 3 new comments on 'Aura Brand v4'", "delay": "8-9s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Jess", "preview": "the client is asking for one more revision", "delay": "11-12s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Spotify", "preview": "New release: Tame Impala — just dropped", "delay": "14-15s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Behance — Your project crossed 1,000 views", "delay": "17-18s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Dribbble — You're trending in Brand Identity", "delay": "21-22s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Maya", "preview": "wanna get coffee and sketch later??", "delay": "24-25s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Creative Market", "preview": "Flash sale: Premium font bundles — 6 hours left", "delay": "27-28s", "category": "promo", "position": "top-right" }
+      ]
+    }
+  },
+  "other": {
+    "phone": {
+      "light": [
+        { "type": "text", "from": "Friend — Dani", "preview": "Are you free this weekend?? We should do brunch", "delay": "5-8s", "category": "social" },
+        { "type": "notification", "app": "Instagram", "preview": "3 friends posted Stories today", "delay": "13-16s", "category": "social" },
+        { "type": "notification", "app": "DoorDash", "preview": "Lunch is calling — $5 off your next order", "delay": "20-23s", "category": "promo" }
+      ],
+      "cascade": [
+        { "type": "call", "from": "Unknown Number", "delay": "2-3s", "overlay": true, "category": "promo" },
+        { "type": "text", "from": "Friend — Dani", "preview": "Helloooo?? Did you see my message", "delay": "5-6s", "category": "social" },
+        { "type": "notification", "app": "DoorDash", "preview": "Your order is almost ready!", "delay": "8-9s", "category": "promo" },
+        { "type": "badge", "app": "Instagram", "count": 9, "delay": "11-12s", "category": "social" },
+        { "type": "notification", "app": "Lyft", "preview": "Prices are lower right now — book your next ride", "delay": "14-15s", "category": "promo" },
+        { "type": "notification", "app": "Gmail", "preview": "You have 3 unread messages waiting", "delay": "17-18s", "category": "work" },
+        { "type": "text", "from": "Neighbor — Carlos", "preview": "hey heads up the building is doing elevator maintenance all day", "delay": "20-21s", "category": "social" },
+        { "type": "notification", "app": "TikTok", "preview": "5 new videos you'll love based on your watch history", "delay": "24-25s", "category": "content" },
+        { "type": "text", "from": "Mom", "preview": "Did you make your doctor's appointment yet?", "delay": "27-28s", "category": "social" }
+      ]
+    },
+    "mac": {
+      "light": [
+        { "type": "notification", "app": "Messages", "from": "Dani", "preview": "Are you free this weekend?? We should do brunch", "delay": "5-8s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Instagram — 3 friends posted Stories today", "delay": "13-16s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Gmail", "preview": "Amazon: Your order is out for delivery today", "delay": "20-23s", "category": "promo", "position": "top-right" }
+      ],
+      "cascade": [
+        { "type": "notification", "app": "FaceTime", "from": "Unknown", "preview": "Incoming FaceTime audio call", "delay": "2-3s", "overlay": true, "category": "promo", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Dani", "preview": "Helloooo?? Did you see my message", "delay": "5-6s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Instagram — 9 new notifications", "delay": "8-9s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Gmail", "preview": "Your DoorDash order is on its way!", "delay": "11-12s", "category": "promo", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "YouTube — Recommended for you tonight", "delay": "14-15s", "category": "content", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Neighbor Carlos", "preview": "hey heads up elevator maintenance all day", "delay": "17-18s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Gmail", "preview": "Chase: A purchase was made with your card ending 4821", "delay": "21-22s", "category": "work", "position": "top-right" },
+        { "type": "notification", "app": "Messages", "from": "Mom", "preview": "Did you make your doctor's appointment yet?", "delay": "24-25s", "category": "social", "position": "top-right" },
+        { "type": "notification", "app": "Chrome", "preview": "Nextdoor — 4 new posts in your neighborhood", "delay": "27-28s", "category": "content", "position": "top-right" }
+      ]
+    }
+  }
+}
