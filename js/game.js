@@ -94,6 +94,9 @@
     gameRunning = true;
     lastTapTime = 0;
 
+    // Guard against START click propagating to game bubbles
+    await new Promise(r => setTimeout(r, 200));
+
     // Spawn initial numbers
     spawnNumbers(GRID_COUNT);
     highlightTarget();
@@ -273,6 +276,7 @@
 
   function handleTap(value, isDecoy, el) {
     if (!gameRunning) return;
+    if (performance.now() - gameStartTime < 300) return; // ignore taps in first 300ms
     const now = performance.now();
 
     // Silence: record time-to-first-tap

@@ -8,9 +8,10 @@
 .timer-bar-fill {
   height: 100%; background: var(--teal);
   transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(0,212,170,0.4);
 }
-.timer-bar-fill.warning { background: var(--amber); }
-.timer-bar-fill.critical { background: var(--red); }
+.timer-bar-fill.warning { background: var(--amber); box-shadow: 0 0 8px rgba(255,159,67,0.4); }
+.timer-bar-fill.critical { background: var(--red); box-shadow: 0 0 8px rgba(255,71,87,0.4); }
 
 /* ---- Streak counter ---- */
 .streak-display {
@@ -20,6 +21,7 @@
 .streak-number {
   font-size: 48px; font-weight: 800; color: var(--teal);
   line-height: 1; transition: transform 0.1s ease;
+  text-shadow: 0 0 20px rgba(0,212,170,0.3);
 }
 .streak-number.bump { transform: scale(1.2); }
 .streak-label {
@@ -29,10 +31,11 @@
 .streak-milestone {
   position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%); z-index: 60;
-  font-size: 32px; font-weight: 800; color: var(--teal);
+  font-size: 36px; font-weight: 800; color: var(--teal);
   text-transform: uppercase; letter-spacing: 4px;
+  text-shadow: 0 0 30px rgba(0,212,170,0.5);
   opacity: 0; pointer-events: none;
-  animation: milestone-pop 0.8s ease forwards;
+  animation: milestone-pop 1s ease forwards;
 }
 @keyframes milestone-pop {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
@@ -50,17 +53,20 @@
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
   font-size: 20px; font-weight: 700; font-family: var(--font);
   cursor: pointer; user-select: none; -webkit-user-select: none;
-  border: 2px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.5);
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  border: 2px solid rgba(255,255,255,0.08);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  color: rgba(255,255,255,0.4);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.05);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
   -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(4px);
 }
 .number-bubble:active { transform: scale(0.9); }
 .number-bubble.target {
   border-color: var(--teal);
-  background: rgba(0, 212, 170, 0.15);
+  background: radial-gradient(circle at 30% 30%, rgba(0,212,170,0.25), rgba(0,212,170,0.08));
   color: var(--teal);
+  box-shadow: 0 0 20px rgba(0,212,170,0.2), 0 0 4px rgba(0,212,170,0.4), inset 0 1px 1px rgba(0,212,170,0.1);
   animation: target-pulse 1.5s ease-in-out infinite;
 }
 @keyframes target-pulse {
@@ -72,9 +78,11 @@
   color: rgba(255,255,255,0.4);
 }
 .number-bubble.correct-flash {
-  background: rgba(0, 212, 170, 0.4);
+  background: radial-gradient(circle, rgba(0,212,170,0.5), rgba(0,212,170,0.2));
   border-color: var(--teal);
-  transform: scale(1.15);
+  color: #fff;
+  transform: scale(1.2);
+  box-shadow: 0 0 30px rgba(0,212,170,0.4), 0 0 60px rgba(0,212,170,0.15);
 }
 .number-bubble.wrong-flash {
   background: rgba(255, 71, 87, 0.3);
@@ -97,12 +105,13 @@
 /* ---- Notifications ---- */
 .game-notification {
   position: fixed; top: -80px; left: 50%; transform: translateX(-50%);
-  z-index: 55; width: min(340px, 90vw);
-  background: rgba(30, 30, 40, 0.95); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
-  padding: 12px 16px; display: flex; gap: 10px; align-items: center;
-  cursor: pointer; animation: slide-in-top 0.3s ease forwards;
+  z-index: 55; width: min(360px, 92vw);
+  background: rgba(40, 40, 50, 0.92); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+  padding: 14px 16px; display: flex; gap: 12px; align-items: center;
+  cursor: pointer; animation: slide-in-top 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
 }
 .game-notification.dismiss {
   animation: slide-out-top 0.3s ease forwards;
@@ -114,7 +123,13 @@
   from { top: 24px; }
   to { top: -80px; }
 }
-.game-notification .notif-icon { font-size: 24px; flex-shrink: 0; }
+.game-notification .notif-icon {
+  font-size: 28px; flex-shrink: 0;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.06);
+  border-radius: 10px;
+}
 .game-notification .notif-body { flex: 1; min-width: 0; }
 .game-notification .notif-from {
   font-size: 13px; font-weight: 600; color: #ccc;
@@ -142,46 +157,49 @@
 
 /* ---- Chaos effects ---- */
 .game-area.shaking {
-  animation: screen-shake 0.15s ease infinite;
+  animation: screen-shake 0.2s ease infinite;
 }
 @keyframes screen-shake {
   0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-3px, 2px); }
-  50% { transform: translate(2px, -3px); }
-  75% { transform: translate(-2px, -1px); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, -1px); }
+  75% { transform: translate(-1px, 0px); }
 }
 body.color-pulse {
-  animation: color-pulse-bg 2s ease-in-out infinite;
+  animation: color-pulse-bg 4s ease-in-out infinite;
 }
 @keyframes color-pulse-bg {
   0%, 100% { background-color: var(--bg); }
-  50% { background-color: #0f0a15; }
+  33% { background-color: #100a12; }
+  66% { background-color: #0a0f10; }
 }
 
 /* ---- Intro screen ---- */
 .intro-content {
   text-align: center; display: flex; flex-direction: column;
-  align-items: center; gap: 24px;
+  align-items: center; gap: 32px; padding: 0 24px;
 }
 .intro-title {
-  font-size: 20px; font-weight: 600; color: var(--text);
-  line-height: 1.6;
+  font-size: 28px; font-weight: 700; color: var(--text);
+  line-height: 1.4; letter-spacing: -0.5px;
 }
 .intro-subtitle {
-  font-size: 14px; color: var(--text-muted);
+  font-size: 15px; color: var(--text-muted); letter-spacing: 0.5px;
 }
 .intro-start-btn {
-  padding: 16px 48px; border-radius: 99px;
+  padding: 18px 56px; border-radius: 99px;
   background: var(--teal); color: #000;
-  font-size: 18px; font-weight: 700; border: none;
+  font-size: 20px; font-weight: 800; border: none;
   cursor: pointer; font-family: var(--font);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  letter-spacing: 2px; text-transform: uppercase;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 30px rgba(0,212,170,0.2);
 }
 .intro-start-btn:active {
   transform: scale(0.95);
 }
 .intro-start-btn:hover {
-  box-shadow: 0 0 30px rgba(0, 212, 170, 0.3);
+  box-shadow: 0 0 50px rgba(0,212,170,0.4), 0 0 15px rgba(0,212,170,0.3);
 }
 
 /* ---- Responsive ---- */
