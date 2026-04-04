@@ -97,6 +97,16 @@
     State.age = age;
     await delay(300);
 
+    // Step 3b: Device choice
+    await botMsg("What are you playing on?", 500);
+    const deviceChoice = await showOptions([
+      { label: '📱 Phone', value: 'phone' },
+      { label: '💻 Computer', value: 'mac' }
+    ]);
+    // Override auto-detection with user choice
+    State.device = deviceChoice === 'phone' ? 'phone' : 'mac';
+    await delay(300);
+
     // Step 4: Explain the game
     await botMsg("Here's what's about to happen.", 600);
     await botMsg("Numbers will appear on screen. <strong>Tap them in order</strong> — 1, 2, 3, and so on. Simple.", 1000);

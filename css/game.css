@@ -110,20 +110,38 @@
 /* ---- Notifications (platform-aware) ---- */
 .game-notification {
   position: fixed; z-index: 55;
-  width: min(320px, 85vw);
-  background: rgba(40, 40, 50, 0.92); backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
-  padding: 10px 14px; display: flex; gap: 10px; align-items: center;
+  background: rgba(30, 30, 30, 0.95); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; gap: 10px; align-items: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-  font-size: 13px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', var(--font);
 }
 
-/* Desktop: slide from right (macOS style) */
+/* Mobile: iOS banner style */
+@media (max-width: 768px) {
+  .game-notification {
+    top: -80px; left: 8px; right: 8px;
+    transform: none; width: auto;
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    animation: slide-in-top-ios 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+  .game-notification.dismiss {
+    animation: slide-out-top-ios 0.25s ease forwards;
+  }
+}
+@keyframes slide-in-top-ios { to { top: 8px; } }
+@keyframes slide-out-top-ios { from { top: 8px; } to { top: -80px; } }
+
+/* Desktop: macOS notification center */
 @media (min-width: 769px) {
   .game-notification {
-    top: 50px; right: -340px;
+    top: 50px; right: -360px;
+    width: 320px; border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
     animation: slide-in-right 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .game-notification.dismiss {
@@ -133,28 +151,14 @@
   .game-notification + .game-notification + .game-notification { top: 190px; }
 }
 @keyframes slide-in-right { to { right: 16px; } }
-@keyframes slide-out-right { from { right: 16px; } to { right: -340px; } }
+@keyframes slide-out-right { from { right: 16px; } to { right: -360px; } }
 
-/* Mobile: slide from top (iOS style) */
-@media (max-width: 768px) {
-  .game-notification {
-    top: -70px; left: 50%; transform: translateX(-50%);
-    width: min(340px, 92vw); border-radius: 18px;
-    animation: slide-in-top 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-  .game-notification.dismiss {
-    animation: slide-out-top 0.3s ease forwards;
-  }
-}
-@keyframes slide-in-top { to { top: 12px; } }
-@keyframes slide-out-top { from { top: 12px; } to { top: -70px; } }
-
-/* Call overlay stays centered */
+/* Call overlay */
 .game-notification.call-overlay {
-  top: auto !important; right: auto !important;
-  bottom: -120px; left: 50%; transform: translateX(-50%);
-  width: min(280px, 80vw); text-align: center;
-  flex-direction: column; padding: 16px;
+  top: auto !important; right: auto !important; left: 50% !important;
+  transform: translateX(-50%);
+  bottom: -120px; width: min(280px, 80vw);
+  text-align: center; flex-direction: column; padding: 16px;
   border-radius: 20px;
   animation: slide-in-bottom 0.3s ease forwards;
 }
@@ -164,20 +168,26 @@
 @keyframes slide-in-bottom { to { bottom: 40px; } }
 @keyframes slide-out-bottom { from { bottom: 40px; } to { bottom: -120px; } }
 
+/* iOS-style notification content */
 .game-notification .notif-icon {
-  font-size: 20px; flex-shrink: 0;
-  width: 36px; height: 36px;
+  font-size: 18px; flex-shrink: 0;
+  width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(255,255,255,0.06);
   border-radius: 8px;
 }
 .game-notification .notif-body { flex: 1; min-width: 0; }
 .game-notification .notif-from {
-  font-size: 12px; font-weight: 600; color: #ccc;
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9);
+  letter-spacing: -0.2px;
 }
 .game-notification .notif-preview {
-  font-size: 11px; color: #777;
+  font-size: 13px; color: rgba(255,255,255,0.55);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.game-notification .notif-time {
+  font-size: 11px; color: rgba(255,255,255,0.3);
+  flex-shrink: 0; align-self: flex-start; margin-top: 2px;
 }
 
 /* ---- Chaos effects ---- */

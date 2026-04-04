@@ -501,9 +501,9 @@
     section.innerHTML = `
       <div style="text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;">
         <div style="font-size:14px;color:#ccc;line-height:1.6;max-width:400px;">
-          We compressed the pattern. Not the volume.<br>
-          You get <strong style="color:#ff5f57;">~240 interruptions</strong> in a workday.<br>
-          <span style="color:#666;">That was a fraction of what your brain processes daily.</span>
+          That was 60 seconds.<br>
+          In a real workday, you face <strong style="color:#ff5f57;">~240 interruptions</strong>.<br>
+          <span style="color:#666;">Now imagine what that does over 8 hours.</span>
         </div>
 
         <div id="share-card-preview" style="
@@ -521,7 +521,7 @@
         </div>
 
         <div style="margin-top:16px;padding:16px 20px;background:rgba(0,212,170,0.06);border:1px solid rgba(0,212,170,0.15);border-radius:12px;max-width:400px;">
-          <div style="font-size:13px;color:#00d4aa;font-weight:600;">This was 2 minutes. The Mac app tracks 170+ signals, 24/7.</div>
+          <div style="font-size:13px;color:#00d4aa;font-weight:600;">This was 60 seconds. The full app tracks 170+ signals, 24/7.</div>
           <div style="font-size:12px;color:#666;margin-top:4px;">Everyone who completes this gets early access.</div>
           <a href="https://intension.us" target="_blank" style="
             display:inline-block;margin-top:10px;

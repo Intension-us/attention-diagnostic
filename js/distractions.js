@@ -65,11 +65,13 @@
     const el = document.createElement('div');
     const isCall = notif.overlay;
     el.className = 'game-notification' + (isCall ? ' call-overlay' : '');
-    el.innerHTML = '<div class="notif-icon" style="background:' + (notif.iconBg || 'rgba(255,255,255,0.06)') + ';border-radius:8px;">' + notif.icon + '</div>' +
+    const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    el.innerHTML = '<div class="notif-icon" style="background:' + (notif.iconBg || 'rgba(255,255,255,0.06)') + ';">' + notif.icon + '</div>' +
       '<div class="notif-body">' +
         '<div class="notif-from">' + notif.from + '</div>' +
         '<div class="notif-preview">' + notif.preview + '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="notif-time">now</div>';
 
     const appearedAt = performance.now();
 
