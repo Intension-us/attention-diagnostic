@@ -36,7 +36,7 @@
     const perfScore = calcPerformanceDelta(phases);
     const distractScore = calcDistractionScore(phases);
     const passiveScore = calcPassiveScore(passive);
-    const raw = perfScore * 0.55 + distractScore * 0.30 + passiveScore * 0.15;
+    const raw = perfScore * 0.60 + distractScore * 0.25 + passiveScore * 0.15;
     const attentionSeconds = Math.round(15 + (raw / 100) * 60);
     const clamped = Math.max(15, Math.min(75, attentionSeconds));
     const allClicked = [

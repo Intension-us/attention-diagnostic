@@ -47,16 +47,20 @@ describe('calculateScore', () => {
 });
 
 describe('classifyProfile', () => {
-  it('returns Social Puller when social notifications dominate', () => {
+  it('returns magnet (social) when social notifications dominate', () => {
     const clicked = [{ category: 'social' }, { category: 'social' }, { category: 'social' }, { category: 'content' }];
-    assert.equal(classifyProfile(clicked, false), 'social_puller');
+    const result = classifyProfile(clicked, false, {});
+    assert.equal(result.primary, 'magnet');
   });
-  it('returns Focus Fortress when nothing clicked', () => {
-    assert.equal(classifyProfile([], false), 'focus_fortress');
+  it('returns fortress when nothing clicked', () => {
+    const phases = { clean: { time: 1 }, cascade: { time: 1 } };
+    const result = classifyProfile([], false, phases);
+    assert.equal(result.primary, 'fortress');
   });
-  it('returns Slow Drifter when no dominant category but performance degraded', () => {
+  it('returns checker when no dominant category', () => {
     const clicked = [{ category: 'social' }, { category: 'content' }, { category: 'work' }];
-    assert.equal(classifyProfile(clicked, true), 'slow_drifter');
+    const result = classifyProfile(clicked, true, {});
+    assert.equal(result.primary, 'checker');
   });
 });
 
