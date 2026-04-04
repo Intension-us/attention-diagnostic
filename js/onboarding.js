@@ -4,6 +4,13 @@
 (function() {
   const { State, PhaseRegistry, EventBus } = window.App;
 
+  const PERSONA_HOOKS = {
+    knowledge_worker: "So you know what it's like — Slack says you're Active, your calendar owns your day, and everyone needs something from you right now. Let's see how your brain handles that.",
+    student: "The assignment's due soon. The group chat won't stop. Your friend just sent you something you know is going to be funny. Sound familiar? Let's see what actually happens to your focus.",
+    creative: "You opened the browser to find one reference image. Twenty minutes later you've scrolled through 200 posts and can't remember what you were looking for. We're about to recreate that — on purpose.",
+    other: "You pick up your phone to do one thing. Ten minutes later you don't remember what it was. That's not a you problem — it's by design. Let's show you exactly how it works."
+  };
+
   PhaseRegistry.register('onboarding', runOnboarding);
 
   async function runOnboarding() {
@@ -15,21 +22,25 @@
     chat.className = 'chat-container';
     container.appendChild(chat);
 
-    await showFraming(chat);
-
+    // Q1: What do you do?
     const role = await askQuestion(chat,
-      "Hey — what do you do?",
+      "Hey. Quick question — what do you do?",
       [
-        { label: 'Student', value: 'student' },
-        { label: 'Knowledge Worker', value: 'knowledge_worker' },
-        { label: 'Creative', value: 'creative' },
-        { label: 'Other', value: 'other' }
+        { label: '🏢 Knowledge Worker', value: 'knowledge_worker' },
+        { label: '🎓 Student', value: 'student' },
+        { label: '🎨 Creative', value: 'creative' },
+        { label: '📱 None of these', value: 'other' }
       ]
     );
     State.persona = role;
 
+    // Persona-specific hook
+    await addSystemBubble(chat, PERSONA_HOOKS[role] || PERSONA_HOOKS.other);
+    await delay(1200);
+
+    // Q2: Age range (optional)
     const age = await askQuestion(chat,
-      "One more — age range? This helps us compare you to peers. Totally optional.",
+      "One more — age range? Helps us compare you to peers. Totally optional.",
       [
         { label: '18-24', value: '18-24' },
         { label: '25-34', value: '25-34' },
@@ -40,26 +51,20 @@
     );
     State.age = age;
 
-    await addSystemBubble(chat, "Got it. Let's see how you handle your " +
-      (State.device === 'phone' ? 'phone' : 'computer') + ".");
-    await delay(800);
-    await addSystemBubble(chat, "We're about to simulate a few minutes of your digital life. Stay focused — or don't. We're watching either way.");
+    // Framing
+    await addSystemBubble(chat, "This will take about 2.5 minutes. It's going to feel mentally taxing. That's the point.");
+    await delay(1000);
+    await addSystemBubble(chat, "We're compressing a full day's worth of digital disruptions into two minutes. Don't rush — this isn't about speed. It's about what happens to your focus when everything wants your attention at once.");
     await delay(1500);
 
-    container.classList.remove('active');
-  }
+    // Ready?
+    await askQuestion(chat,
+      "Ready?",
+      [{ label: "Let's go", value: true }]
+    );
 
-  async function showFraming(chat) {
-    const framing = document.createElement('div');
-    framing.className = 'chat-framing';
-    framing.innerHTML = `
-      <h2>Attention Diagnostic</h2>
-      <p>This will take about 2.5 minutes.</p>
-      <p>It will be mentally taxing.</p>
-      <p style="color: var(--teal); margin-top: 8px;">We're simulating a work day's worth of distractions in 2 minutes.</p>
-    `;
-    chat.appendChild(framing);
-    await delay(2000);
+    await delay(400);
+    container.classList.remove('active');
   }
 
   function addSystemBubble(chat, text) {
@@ -70,13 +75,13 @@
       chat.appendChild(typing);
       chat.scrollTop = chat.scrollHeight;
 
-      const typingDelay = Math.min(text.length * 15, 1200);
+      const typingDelay = Math.min(text.length * 12, 1000);
 
       setTimeout(() => {
         typing.remove();
         const bubble = document.createElement('div');
         bubble.className = 'chat-bubble system';
-        bubble.textContent = text;
+        bubble.innerHTML = text;
         chat.appendChild(bubble);
         chat.scrollTop = chat.scrollHeight;
         resolve();
