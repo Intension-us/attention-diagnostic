@@ -65,7 +65,7 @@
     const el = document.createElement('div');
     const isCall = notif.overlay;
     el.className = 'game-notification' + (isCall ? ' call-overlay' : '');
-    el.innerHTML = '<div class="notif-icon">' + notif.icon + '</div>' +
+    el.innerHTML = '<div class="notif-icon" style="background:' + (notif.iconBg || 'rgba(255,255,255,0.06)') + ';border-radius:8px;">' + notif.icon + '</div>' +
       '<div class="notif-body">' +
         '<div class="notif-from">' + notif.from + '</div>' +
         '<div class="notif-preview">' + notif.preview + '</div>' +

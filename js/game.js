@@ -138,6 +138,7 @@
       EventBus.emit('phase:change', { phase: 'creep' });
       startDrift(phases.creep.numberDrift);
       spawnDecoys(phases.creep.decoys);
+      startEmojiDistractions('light');
     }, phases.calm.duration * 1000));
 
     elapsed += phases.calm.duration;
@@ -149,6 +150,7 @@
       EventBus.emit('phase:change', { phase: 'chaos' });
       setDriftSpeed(phases.chaos.numberDrift);
       spawnDecoys(phases.chaos.decoys - (phases.creep.decoys || 0));
+      startEmojiDistractions('heavy');
     }, (elapsed + phases.creep.duration) * 1000));
 
     elapsed += phases.creep.duration;
@@ -160,6 +162,7 @@
       EventBus.emit('phase:change', { phase: 'silence' });
       stopDrift();
       removeDecoys();
+      stopEmojiDistractions();
       // Record time-to-first-tap in silence
       State.phases.silence._silenceStart = performance.now();
     }, (elapsed + phases.chaos.duration) * 1000));
@@ -257,6 +260,8 @@
 
       const pos = getRandomPosition();
       const el = createBubble(decoyValue, pos.x, pos.y, true);
+      el.style.setProperty('--dx', Math.round((State.rng() - 0.5) * 20));
+      el.style.setProperty('--dy', Math.round((State.rng() - 0.5) * 16));
       numbers.push({ el, value: decoyValue, x: pos.x, y: pos.y, isDecoy: true, isTarget: false });
     }
   }
@@ -436,12 +441,56 @@
   }
 
   // ===========================
+  // EMOJI DISTRACTIONS (visual noise)
+  // ===========================
+  let emojiInterval = null;
+  const DISTRACTION_EMOJIS = ['📱', '💬', '❤️', '🔔', '📧', '🎵', '📸', '🛒', '🎮', '💰', '🗞️', '👀', '🤳', '📺'];
+
+  function startEmojiDistractions(density) {
+    if (emojiInterval) clearInterval(emojiInterval);
+    const interval = density === 'heavy' ? 800 : 2000;
+    emojiInterval = setInterval(() => {
+      if (!gameRunning) return;
+      spawnFloatingEmoji();
+    }, interval);
+  }
+
+  function stopEmojiDistractions() {
+    if (emojiInterval) { clearInterval(emojiInterval); emojiInterval = null; }
+  }
+
+  function spawnFloatingEmoji() {
+    const emoji = DISTRACTION_EMOJIS[Math.floor(State.rng() * DISTRACTION_EMOJIS.length)];
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position:absolute;font-size:${24 + Math.floor(State.rng() * 16)}px;
+      pointer-events:none;opacity:0;z-index:2;
+      left:${10 + State.rng() * 80}%;
+      top:${10 + State.rng() * 70}%;
+      transition:opacity 0.3s ease, transform 2.5s ease;
+    `;
+    el.textContent = emoji;
+    gameArea.appendChild(el);
+
+    requestAnimationFrame(() => {
+      el.style.opacity = '0.6';
+      el.style.transform = `translateY(-${40 + State.rng() * 60}px) rotate(${(State.rng() - 0.5) * 30}deg) scale(${0.8 + State.rng() * 0.4})`;
+    });
+
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 300);
+    }, 2000);
+  }
+
+  // ===========================
   // CLEANUP
   // ===========================
 
   function stopGame() {
     gameRunning = false;
     stopDrift();
+    stopEmojiDistractions();
     phaseTimers.forEach(t => clearTimeout(t));
     phaseTimers = [];
     numbers.forEach(n => n.el.remove());

@@ -74,8 +74,13 @@
   50% { box-shadow: 0 0 0 12px rgba(0, 212, 170, 0); }
 }
 .number-bubble.decoy {
-  border-color: rgba(255, 71, 87, 0.3);
-  color: rgba(255,255,255,0.4);
+  border-color: rgba(255, 71, 87, 0.2);
+  color: rgba(255,255,255,0.35);
+  animation: decoy-drift 3s ease-in-out infinite alternate;
+}
+@keyframes decoy-drift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(calc(var(--dx, 8) * 1px), calc(var(--dy, -6) * 1px)); }
 }
 .number-bubble.correct-flash {
   background: radial-gradient(circle, rgba(0,212,170,0.5), rgba(0,212,170,0.2));
@@ -102,57 +107,77 @@
   100% { transform: scale(1.5); opacity: 0; }
 }
 
-/* ---- Notifications ---- */
+/* ---- Notifications (platform-aware) ---- */
 .game-notification {
-  position: fixed; top: -80px; left: 50%; transform: translateX(-50%);
-  z-index: 55; width: min(360px, 92vw);
+  position: fixed; z-index: 55;
+  width: min(320px, 85vw);
   background: rgba(40, 40, 50, 0.92); backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
-  padding: 14px 16px; display: flex; gap: 12px; align-items: center;
-  cursor: pointer; animation: slide-in-top 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+  padding: 10px 14px; display: flex; gap: 10px; align-items: center;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  font-size: 13px;
 }
-.game-notification.dismiss {
-  animation: slide-out-top 0.3s ease forwards;
+
+/* Desktop: slide from right (macOS style) */
+@media (min-width: 769px) {
+  .game-notification {
+    top: 50px; right: -340px;
+    animation: slide-in-right 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .game-notification.dismiss {
+    animation: slide-out-right 0.3s ease forwards;
+  }
+  .game-notification + .game-notification { top: 120px; }
+  .game-notification + .game-notification + .game-notification { top: 190px; }
 }
-@keyframes slide-in-top {
-  to { top: 24px; }
+@keyframes slide-in-right { to { right: 16px; } }
+@keyframes slide-out-right { from { right: 16px; } to { right: -340px; } }
+
+/* Mobile: slide from top (iOS style) */
+@media (max-width: 768px) {
+  .game-notification {
+    top: -70px; left: 50%; transform: translateX(-50%);
+    width: min(340px, 92vw); border-radius: 18px;
+    animation: slide-in-top 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .game-notification.dismiss {
+    animation: slide-out-top 0.3s ease forwards;
+  }
 }
-@keyframes slide-out-top {
-  from { top: 24px; }
-  to { top: -80px; }
-}
-.game-notification .notif-icon {
-  font-size: 28px; flex-shrink: 0;
-  width: 40px; height: 40px;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(255,255,255,0.06);
-  border-radius: 10px;
-}
-.game-notification .notif-body { flex: 1; min-width: 0; }
-.game-notification .notif-from {
-  font-size: 13px; font-weight: 600; color: #ccc;
-}
-.game-notification .notif-preview {
-  font-size: 12px; color: #888;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+@keyframes slide-in-top { to { top: 12px; } }
+@keyframes slide-out-top { from { top: 12px; } to { top: -70px; } }
+
+/* Call overlay stays centered */
 .game-notification.call-overlay {
-  top: auto; bottom: -120px; left: 50%; transform: translateX(-50%);
-  width: min(300px, 85vw); text-align: center;
-  flex-direction: column; padding: 20px;
+  top: auto !important; right: auto !important;
+  bottom: -120px; left: 50%; transform: translateX(-50%);
+  width: min(280px, 80vw); text-align: center;
+  flex-direction: column; padding: 16px;
+  border-radius: 20px;
   animation: slide-in-bottom 0.3s ease forwards;
 }
 .game-notification.call-overlay.dismiss {
   animation: slide-out-bottom 0.3s ease forwards;
 }
-@keyframes slide-in-bottom {
-  to { bottom: 40px; }
+@keyframes slide-in-bottom { to { bottom: 40px; } }
+@keyframes slide-out-bottom { from { bottom: 40px; } to { bottom: -120px; } }
+
+.game-notification .notif-icon {
+  font-size: 20px; flex-shrink: 0;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.06);
+  border-radius: 8px;
 }
-@keyframes slide-out-bottom {
-  from { bottom: 40px; }
-  to { bottom: -120px; }
+.game-notification .notif-body { flex: 1; min-width: 0; }
+.game-notification .notif-from {
+  font-size: 12px; font-weight: 600; color: #ccc;
+}
+.game-notification .notif-preview {
+  font-size: 11px; color: #777;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* ---- Chaos effects ---- */
@@ -212,9 +237,11 @@ body.color-pulse {
 /* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
   .number-bubble.target { animation: none; box-shadow: 0 0 0 4px rgba(0, 212, 170, 0.3); }
+  .number-bubble.decoy { animation: none; }
   .game-area.shaking { animation: none; }
   body.color-pulse { animation: none; }
-  .game-notification { animation: none; top: 24px; }
+  .game-notification { animation: none; top: 12px; }
+  @media (min-width: 769px) { .game-notification { top: 50px; right: 16px; } }
   .game-notification.call-overlay { animation: none; bottom: 40px; }
   .streak-milestone { animation: none; opacity: 1; }
 }
