@@ -91,7 +91,7 @@
     nextNumber = 1;
     State.game.currentNumber = 1;
     numbers = [];
-    gameRunning = true;
+    gameRunning = false;  // don't accept taps yet
     lastTapTime = 0;
 
     // Guard against START click propagating to game bubbles
@@ -101,8 +101,10 @@
     spawnNumbers(GRID_COUNT);
     highlightTarget();
 
-    // Start timer
+    // Wait one frame for layout, then enable taps
+    await new Promise(r => requestAnimationFrame(r));
     gameStartTime = performance.now();
+    gameRunning = true;
     requestAnimationFrame(updateTimer);
 
     // Schedule phase transitions
@@ -349,10 +351,9 @@
     setTimeout(() => {
       const idx = numbers.findIndex(n => n.el === el);
       if (idx !== -1) {
-        numbers[idx].el.classList.add('pop-out');
-        setTimeout(() => {
-          if (numbers[idx]) numbers[idx].el.remove();
-        }, 250);
+        const removed = numbers[idx];
+        removed.el.classList.add('pop-out');
+        setTimeout(() => removed.el.remove(), 250);
         numbers.splice(idx, 1);
       }
 
