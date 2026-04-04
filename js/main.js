@@ -142,10 +142,7 @@ async function startApp() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', startApp);
-} else {
-  startApp();
-}
+// Wait for all scripts to load before starting
+window.addEventListener('load', startApp);
 
 window.App = { EventBus, State, PhaseRegistry, createPRNG, detectDevice };
