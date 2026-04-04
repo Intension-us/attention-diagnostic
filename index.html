@@ -6,19 +6,20 @@
   <title>Attention Diagnostic — Intension</title>
   <meta name="description" content="Measure your attention span in 2.5 minutes. A viral diagnostic by Intension.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/devices.css">
   <link rel="stylesheet" href="css/chat.css">
   <link rel="stylesheet" href="css/reveal.css">
+  <link rel="stylesheet" href="css/desktop.css">
+  <link rel="stylesheet" href="css/notifications.css">
+  <link rel="stylesheet" href="css/apps.css">
 </head>
 <body>
   <canvas id="canvas-overlay"></canvas>
   <div id="phase-onboarding" class="phase"></div>
-  <div id="phase-clean" class="phase"></div>
-  <div id="phase-light" class="phase"></div>
-  <div id="phase-cascade" class="phase"></div>
-  <div id="phase-recovery" class="phase"></div>
+  <div id="phase-experience" class="phase"></div>
+  <div id="phase-debrief" class="phase"></div>
   <div id="phase-reveal" class="phase"></div>
   <div id="phase-capture" class="phase"></div>
   <footer class="disclaimer" aria-label="Disclaimer" style="
@@ -30,15 +31,39 @@
     This is an awareness tool, not a clinical test.
     <a href="https://intension.us" style="color: #555; text-decoration: underline;">intension.us</a>
   </footer>
+
+  <!-- Core -->
   <script src="js/main.js"></script>
   <script src="js/canvas.js"></script>
   <script src="js/measurement.js"></script>
-  <script src="js/onboarding.js"></script>
-  <script src="js/device-shell.js"></script>
-  <script src="js/tasks.js"></script>
-  <script src="js/distraction-engine.js"></script>
   <script src="js/scoring.js"></script>
+  <script src="js/distraction-engine.js"></script>
+  <script src="js/onboarding.js"></script>
   <script src="js/reveal.js"></script>
   <script src="js/capture.js"></script>
+
+  <!-- Desktop environment -->
+  <script src="js/app-icons.js"></script>
+  <script src="js/desktop.js"></script>
+
+  <!-- App renderers (stubs — implemented in Task 2+) -->
+  <script src="js/apps/mail.js" defer></script>
+  <script src="js/apps/slack.js" defer></script>
+  <script src="js/apps/calendar.js" defer></script>
+  <script src="js/apps/docs.js" defer></script>
+  <script src="js/apps/messages.js" defer></script>
+  <script src="js/apps/instagram.js" defer></script>
+  <script src="js/apps/tiktok.js" defer></script>
+  <script src="js/apps/youtube.js" defer></script>
+  <script src="js/apps/spotify.js" defer></script>
+  <script src="js/apps/news.js" defer></script>
+  <script src="js/apps/notes.js" defer></script>
+  <script src="js/apps/linkedin.js" defer></script>
+  <script src="js/apps/browser.js" defer></script>
+
+  <!-- Experience orchestration (Task 3+) -->
+  <script src="js/task-runner.js" defer></script>
+  <script src="js/experience.js" defer></script>
+  <script src="js/debrief.js" defer></script>
 </body>
 </html>
