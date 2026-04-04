@@ -18,22 +18,121 @@
   // ===========================
   PhaseRegistry.register('intro', runIntro);
 
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
   async function runIntro() {
     const container = document.getElementById('phase-intro');
     container.classList.add('active');
-    container.innerHTML = `
-      <div class="intro-content">
-        <div class="intro-title">
-          Tap the numbers in order.<br>
-          Don't get distracted.
-        </div>
-        <div class="intro-subtitle">60 seconds. How focused are you?</div>
-        <button class="intro-start-btn">START</button>
+    container.innerHTML = '<div class="chat-intro" id="chat-area"></div>';
+    const chat = document.getElementById('chat-area');
+
+    // Helper: add a bot message with typing animation
+    async function botMsg(html, typingMs) {
+      const typing = document.createElement('div');
+      typing.className = 'chat-bubble bot typing';
+      typing.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+      chat.appendChild(typing);
+      chat.scrollTop = chat.scrollHeight;
+      await delay(typingMs || 800);
+      typing.remove();
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble bot';
+      bubble.innerHTML = html;
+      chat.appendChild(bubble);
+      chat.scrollTop = chat.scrollHeight;
+      await delay(200);
+    }
+
+    // Helper: show option buttons and wait for selection
+    function showOptions(options) {
+      return new Promise(resolve => {
+        const row = document.createElement('div');
+        row.className = 'chat-options';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'chat-option-btn';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            // Show user's choice as a bubble
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-bubble user';
+            userBubble.textContent = opt.label;
+            row.replaceWith(userBubble);
+            chat.scrollTop = chat.scrollHeight;
+            resolve(opt.value);
+          }, { once: true });
+          row.appendChild(btn);
+        });
+        chat.appendChild(row);
+        chat.scrollTop = chat.scrollHeight;
+      });
+    }
+
+    // --- Flow ---
+
+    // Step 1: Greeting
+    await botMsg("Hey! 👋", 600);
+    await botMsg("Quick question before we start.", 700);
+
+    // Step 2: Demographics — persona
+    await botMsg("What do you do?", 500);
+    const persona = await showOptions([
+      { label: '🎓 Student', value: 'student' },
+      { label: '💼 Knowledge Worker', value: 'knowledge_worker' },
+      { label: '🎨 Creative', value: 'creative' },
+      { label: '🤷 Other', value: 'other' }
+    ]);
+    State.persona = persona;
+    await delay(300);
+
+    // Step 3: Age (optional but useful for peer comparison)
+    await botMsg("Age range? (for comparison)", 500);
+    const age = await showOptions([
+      { label: '18-24', value: '18-24' },
+      { label: '25-34', value: '25-34' },
+      { label: '35-44', value: '35-44' },
+      { label: '45+', value: '45+' }
+    ]);
+    State.age = age;
+    await delay(300);
+
+    // Step 4: Explain the game
+    await botMsg("Here's what's about to happen.", 600);
+    await botMsg("Numbers will appear on screen. <strong>Tap them in order</strong> — 1, 2, 3, and so on. Simple.", 1000);
+    await botMsg("It lasts <strong>60 seconds</strong>. But it won't stay simple.", 800);
+
+    // Step 5: Explain distraction types
+    await botMsg("Two kinds of distractions will try to break your focus:", 800);
+    await botMsg(`
+      <div style="margin:4px 0;">
+        <div style="color:#ff5f57;font-weight:700;margin-bottom:4px;">🔴 Natural distractions</div>
+        <div style="color:#999;font-size:12px;">Decoy numbers, movement, visual noise. These are the things that naturally make it harder to focus.</div>
       </div>
-    `;
+      <div style="margin-top:10px;">
+        <div style="color:#a855f7;font-weight:700;margin-bottom:4px;">🔔 Synthetic distractions</div>
+        <div style="color:#999;font-size:12px;">Notifications, alerts, messages. The things designed to steal your attention.</div>
+      </div>
+    `, 1200);
+
+    // Step 6: Explain the choice
+    await botMsg(`
+      <div style="color:#ccc;">You can <strong style="color:#00d4aa;">dismiss notifications</strong> by tapping them — clears the distraction, but costs you time.</div>
+      <div style="color:#999;font-size:12px;margin-top:6px;">Or ignore them. But they still affect you.</div>
+    `, 1000);
+
+    await botMsg("Either way, we're measuring what happens. Ready?", 600);
+
+    // Step 7: START
+    await delay(200);
+    const startRow = document.createElement('div');
+    startRow.className = 'chat-options';
+    startRow.innerHTML = '<button class="intro-start-btn">START</button>';
+    chat.appendChild(startRow);
+    chat.scrollTop = chat.scrollHeight;
 
     await new Promise(resolve => {
-      container.querySelector('.intro-start-btn').addEventListener('click', resolve, { once: true });
+      startRow.querySelector('.intro-start-btn').addEventListener('click', resolve, { once: true });
     });
 
     container.classList.remove('active');

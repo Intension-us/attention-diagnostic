@@ -164,7 +164,7 @@
     const cohorts = await loadCohorts();
     const chronotypes = await loadChronotypes();
 
-    const roleCohort = cohorts.byRole.other;
+    const roleCohort = cohorts.byRole[State.persona] || cohorts.byRole.other;
     State.score.percentile = window.Scoring.calculatePercentile(
       State.score.attentionSeconds, roleCohort.median
     );
@@ -446,7 +446,7 @@
   async function showTimeline(wrapper, cohorts) {
     const eras = cohorts.eras;
     const userEra = State.score.eraYear;
-    const roleCohort = cohorts.byRole.other;
+    const roleCohort = cohorts.byRole[State.persona] || cohorts.byRole.other;
     const pct = State.score.percentile;
 
     let ageLine = '';

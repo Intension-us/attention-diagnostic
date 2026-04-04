@@ -37,6 +37,8 @@ function createPRNG(seed) {
 // STATE
 // ===========================
 const State = {
+  persona: null,
+  age: null,
   currentPhase: null,
   sessionSeed: Date.now(),
   rng: null,
@@ -70,6 +72,8 @@ const State = {
     profileType: '', secondaryType: null, percentile: 0, distractionBreakdown: {}
   },
   reset() {
+    this.persona = null;
+    this.age = null;
     this.currentPhase = null;
     this.sessionSeed = Date.now();
     this.rng = createPRNG(this.sessionSeed);

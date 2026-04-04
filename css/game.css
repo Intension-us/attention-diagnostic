@@ -199,18 +199,73 @@ body.color-pulse {
   66% { background-color: #0a0f10; }
 }
 
-/* ---- Intro screen ---- */
-.intro-content {
-  text-align: center; display: flex; flex-direction: column;
-  align-items: center; gap: 32px; padding: 0 24px;
+/* ---- Chat Intro ---- */
+.chat-intro {
+  width: 100%; max-width: 420px; height: 100vh;
+  padding: 60px 20px 40px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 0 auto;
 }
-.intro-title {
-  font-size: 28px; font-weight: 700; color: var(--text);
-  line-height: 1.4; letter-spacing: -0.5px;
+.chat-bubble {
+  max-width: 85%; padding: 12px 16px;
+  border-radius: 18px; font-size: 14px; line-height: 1.5;
+  animation: bubble-in 0.25s ease;
 }
-.intro-subtitle {
-  font-size: 15px; color: var(--text-muted); letter-spacing: 0.5px;
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
+.chat-bubble.bot {
+  align-self: flex-start;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: #ccc;
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: rgba(0,212,170,0.15);
+  border: 1px solid rgba(0,212,170,0.2);
+  color: var(--teal);
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble.typing {
+  display: flex; gap: 4px; align-items: center;
+  padding: 14px 20px;
+}
+.chat-bubble.typing .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.chat-bubble.typing .dot:nth-child(2) { animation-delay: 0.15s; }
+.chat-bubble.typing .dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+.chat-options {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  align-self: flex-end; justify-content: flex-end;
+  animation: bubble-in 0.25s ease;
+}
+.chat-option-btn {
+  padding: 10px 18px; border-radius: 99px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #ccc; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--font);
+  transition: background 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-option-btn:hover {
+  background: rgba(0,212,170,0.1);
+  border-color: rgba(0,212,170,0.3);
+  color: var(--teal);
+}
+.chat-option-btn:active { transform: scale(0.95); }
+
+/* ---- Start button (used in chat flow) ---- */
 .intro-start-btn {
   padding: 18px 56px; border-radius: 99px;
   background: var(--teal); color: #000;
@@ -219,10 +274,9 @@ body.color-pulse {
   letter-spacing: 2px; text-transform: uppercase;
   transition: transform 0.1s ease, box-shadow 0.2s ease;
   box-shadow: 0 0 30px rgba(0,212,170,0.2);
+  margin: 8px auto;
 }
-.intro-start-btn:active {
-  transform: scale(0.95);
-}
+.intro-start-btn:active { transform: scale(0.95); }
 .intro-start-btn:hover {
   box-shadow: 0 0 50px rgba(0,212,170,0.4), 0 0 15px rgba(0,212,170,0.3);
 }
